@@ -2,6 +2,8 @@
 
 **Watch an anime fight, see how long every drawing stays on screen, and ask why it feels so fast.**
 
+### [Try it live: lrb-lens.vercel.app](https://lrb-lens.vercel.app)
+
 ![Lrb-Lens showing a Superman clip as a manga page, with a timing strip below](docs/fight.jpg)
 
 Animation is drawn, and artists choose how long each drawing stays on screen. A new drawing in
@@ -23,7 +25,7 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
 ## How it works
 
 ```
-A question from the website or the terminal
+A question from the website (FastAPI) or the terminal
      |
   Agent (Gemini)  <-- MCP -->  Tools  -->  Koma, the timing model
      |
@@ -36,9 +38,13 @@ A question from the website or the terminal
 |---|---|
 | **Koma** (`lens/network.py`) | A small PyTorch model I trained. It decides whether each frame shows a new drawing |
 | **Tools** (`server.py`) | Six MCP tools, such as `analyze_clip` and `find_moments`. Any app that supports MCP can use them |
-| **Agent** (`lens/agent.py`) | Gemini chooses the tools, reads the results and explains them in plain words |
+| **Agent** (`lens/agent.py`) | Gemini chooses the tools, reads the results and explains them in plain words. If one Gemini model is busy, a second one takes over |
 | **Claim checker** (`lens/checker.py`) | Code that compares every number in an answer with Koma's measurements |
-| **Website** (`web/`) | Plain HTML, CSS and JavaScript. Koma measures each clip once, before anyone visits |
+| **Website** (`web/`) | A FastAPI server, with a page in plain HTML, CSS and JavaScript |
+
+**On the live site**, Koma has already measured every clip on my computer, so the server on Vercel needs no
+PyTorch. It has the finished reports, and Redis counts the questions. On the website, Koma's report is sent along
+with each question, so the agent only needs the tools to look at a picture or at another clip.
 
 ## Koma, the timing model
 
@@ -103,11 +109,25 @@ The tests above passed, and then using the website like a visitor still found re
 | It named the wrong characters in a clip | It no longer names characters, because nothing measures them |
 | It made up how long a character was on screen, then agreed with me when I pushed back | It must check before agreeing. "Checked" now appears only when Koma measured something |
 | I typed "Hhm" and it showed its private planning | It must use its answer tool, and code blocks planning. That message is now a test |
+| A correct answer got a warning, because the checker didn't know how long a single drawing stays | It knows now, with new tests for right and wrong versions |
 | The page said "nothing moves" during a hold, but blood and background were moving | I corrected the page after looking at the frames |
+
+### Making it faster
+
+The first live version took 15 and 27 seconds to answer two typed questions.
+
+1. **Fewer calls.** The agent called Gemini about three times per question, mostly to fetch a report of about
+   1,000 letters. Sending the report with the question cut three of the next four to one call. It was still slow: one took 33 seconds.
+2. **Finding the real cause.** I logged every try. Google's free model kept answering "busy", and my code
+   waited 5, 10, then 20 seconds before trying again. One question failed after 46 seconds.
+3. **A second model.** Now a busy or slow model is swapped for another free one straight away. The next four
+   questions took 5 to 13 seconds, although the first model was busy in three of them.
+
+With Google less busy, one live answer took 1.2 seconds. These are single tries, not averages.
 
 ## Keeping it safe
 
-The Gemini key stays on the server. Visitors get 10 questions a day, and the whole site stops at 450
+The Gemini key stays on the server, and the build stops if a key is found in the files to publish. Visitors get 10 questions a day, and the whole site stops at 450
 Gemini calls, so the free limit can't be used up. Suggested questions have saved answers that cost nothing.
 
 A copy of the site was attacked on purpose before publishing. Fifteen questions that failed on purpose used 45 Gemini
@@ -141,7 +161,9 @@ lrb-lens/
 │   ├── timing.py, shots.py, video.py             reading a clip
 │   └── network.py, measure.py, rules.py, labels.py   Koma
 ├── web/            the website
-│   ├── start.py, prepare.py, clips.json          opening the site
+│   ├── app.py, settings.py                       the FastAPI server
+│   ├── start.py, prepare.py, clips.json          opening the site on your computer
+│   ├── build.py                                  makes the folder that goes live
 │   ├── chat.py, save_answers.py, answers.json    the chat with Lrb
 │   ├── limits.py, signing.py                     limits and signatures
 │   └── site/                                     the page itself
@@ -175,6 +197,10 @@ GEMINI_API_KEY=your-key-here
 | `python -m web.start` | Open the website. Add `--phone` to try it on a phone on the same Wi-Fi |
 | `python -m web.start --no-limit` | The same, with no question limit on your own computer |
 | `python -m web.save_answers` | Save answers to the suggested questions, after you approve each one |
+| `python -m web.build` | Make a `live` folder for Vercel, with only the files the live site needs |
+
+**To put it online:** run the build, then `vercel deploy --prod` inside `live`. The Vercel project needs
+`GEMINI_API_KEY` and an Upstash Redis database. Without the database, only the suggested questions work.
 
 **The terminal:** put your clips in a folder called `clips`.
 
@@ -182,7 +208,7 @@ GEMINI_API_KEY=your-key-here
 |---|---|
 | `python ask.py` | Chat with the agent. Your questions, and any frames it looks at, are sent to Google |
 | `python analyze.py clips/my_clip.mp4` | Timing report for one clip, with no AI or internet |
-| `python -m tests.test_checker` | Try to fool the claim checker, 60 cases (no key needed) |
+| `python -m tests.test_checker` | Try to fool the claim checker, 65 cases (no key needed) |
 | `python -m tests.try_tools clip_a.mp4 clip_b.mp4` | Try the MCP tools |
 | `python -m tests.ask_questions` | Test the agent. The questions are about my clips, so change them for yours |
 | `python -m training.label clips/my_clip.mp4` | Label a clip by hand |

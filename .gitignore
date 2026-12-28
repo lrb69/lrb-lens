@@ -9,6 +9,7 @@
 /web/site/clips/
 
 # Made while running
+/live/
 .venv/
 __pycache__/
 /results/

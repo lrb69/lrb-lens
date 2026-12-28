@@ -7,6 +7,7 @@ You read each answer and decide if it is good enough. Visitors then get it insta
 Add --again to go through every question, even the ones that already have an answer. The old answer stays
 unless you press y on a new one.
 """
+import asyncio
 import sys
 import textwrap
 
@@ -14,9 +15,9 @@ from web.chat import CLIPS, Lrb, read_saved_answers, save_answer
 from web.prepare import find_video, prepare_all
 
 
-def ask_lrb(lrb, clip, question):
+async def ask_lrb(lrb, clip, question):
     """The full answer, or None if something went wrong."""
-    for news in lrb.ask(clip=clip["id"], question=question, frame=clip["pictures"][0], earlier=[]):
+    async for news in lrb.ask(clip=clip["id"], question=question, frame=clip["pictures"][0], earlier=[]):
         if "wait" in news:
             print(f"    Gemini asked us to slow down. Trying again in {news['wait']} seconds...", flush=True)
         if "problem" in news:
@@ -36,17 +37,23 @@ def main():
         return print("\nEvery suggested question has a saved answer. "
                      "To redo them, add --again to the command.")
     print(f"\n{len(to_do)} questions to go. This uses about 3 Gemini requests each.")
-    lrb = Lrb()
-    lrb.start()
     try:
+        asyncio.run(go_through(to_do, done))
+        print(f"\nDone. {len(read_saved_answers())} answers are saved in web/answers.json.")
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped. The answers you kept are saved.")
+
+
+async def go_through(to_do, done):
+    async with Lrb() as lrb:
         for number, (clip, question) in enumerate(to_do, 1):
-            choice = "n"
             old = done.get((clip["id"], question))
+            choice = "n"
             while choice == "n":
                 print(f"\n[{number} of {len(to_do)}] {clip['label']}: {question}", flush=True)
                 if old:
                     print(textwrap.indent(textwrap.fill(f"Old answer: {old['answer']}", 76), "    ") + "\n")
-                news = ask_lrb(lrb, clip, question)
+                news = await ask_lrb(lrb, clip, question)
                 if news is None:
                     return print("\nStopped here. Run this again later to carry on from this question.")
                 print(textwrap.indent(textwrap.fill(news["answer"], 76), "    "))
@@ -58,11 +65,6 @@ def main():
                     choice = input("    Keep it? y = yes, n = ask again, s = skip: ").strip().lower()[:1]
             if choice == "y":
                 save_answer(clip["id"], question, news)
-        print(f"\nDone. {len(read_saved_answers())} answers are saved in web/answers.json.")
-    except (KeyboardInterrupt, EOFError):
-        print("\nStopped. The answers you kept are saved.")
-    finally:
-        lrb.stop()
 
 
 if __name__ == "__main__":

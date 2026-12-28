@@ -114,6 +114,13 @@ def show(sections):
     return ", ".join(parts) + (" and more" if len(sections) > 6 else "")
 
 
+def drawing_at(report, frame):
+    """The first and last frame of the drawing that is on screen at this frame."""
+    starts = [0] + report["new_drawings"] + [report["frames"]]
+    number = sum(s <= frame for s in starts)
+    return starts[number - 1], starts[number] - 1
+
+
 def check_claim(claim):
     """Return the numbers this claim explains and how many frames it lasts, or raise Wrong with the reason."""
     kind, timing, value = claim.get("kind"), claim.get("timing"), claim.get("value")
@@ -169,7 +176,9 @@ def check_claim(claim):
     if kind == "mostly" and share != max(summary["percent_of_frames"].values()):
         raise Wrong(f"{where} is not mostly {timing}. The shares are {summary['percent_of_frames']}.")
     if kind == "changes" and not any(s["start_frame"] == start for s in same if s["start_frame"] > first_frame):
-        raise Wrong(f"{where} does not change to {timing} at frame {start}. It is: {show(sections)}.")
+        raise Wrong(f"{where} does not change to {timing} at frame {start}. It is: {show(sections)}."
+                    + (f" Frame {start} is where it starts, so claim timing for those frames instead."
+                       if start == first_frame else ""))
     if kind == "longest":
         rank = claim.get("rank") or 1
         sizes = sorted((s["end_frame"] - s["start_frame"] for s in same), reverse=True)
@@ -203,6 +212,10 @@ def check_claim(claim):
         length.add(on_timing)
     if start is not None and end is not None:
         length.add(end - start + 1)
+    if start is not None and 0 <= start <= last:  # how long the drawing at that frame stays
+        first, until = drawing_at(report, start)
+        explained |= {first, until, until - first + 1}
+        length.add(until - first + 1)
     return explained, length
 
 
@@ -243,6 +256,17 @@ def check(answer, claims, question=""):
             explained |= {claim[k] for k in ("shot", "start_frame", "end_frame", "value") if claim.get(k) is not None}
         if claim.get("clip") and claim["clip"] not in clips:
             clips.append(claim["clip"])
+    # "What happens at frame 101?" The drawing on that frame can be described too
+    for clip in clips:
+        for frame in map(int, re.findall(r"\bframe\s+(\d{1,6})\b", question, re.I)):
+            try:
+                report = tools.load(str(clip))[1]
+            except tools.Problem:
+                continue
+            if frame < report["frames"]:
+                first, until = drawing_at(report, frame)
+                explained |= {first, until, until - first + 1}
+                lengths.add(until - first + 1)
     answer = with_digits(answer)
     problems += [p for p in check_ranges(answer, clips) if p not in problems]
 

@@ -68,8 +68,17 @@ RIGHT = [
     ("the size of a clip", "punch only goes up to frame 47.", [], "What is in frame 5000 of punch?"),
     ("a decimal in words", "Shot two runs at twenty point zero drawings per second.", [c("punch", "drawings_per_second", shot=2, value=20)]),
     ("numbers in words", "It has thirty-two drawings in two shots.", [c("punch", "drawings", value=32), c("punch", "shots", value=2)]),
+    ("one drawing in a question about a frame", "That drawing stays from frame 26 to 27, on twos until frame 31.",
+     [c("punch", "timing", start_frame=24, end_frame=31, timing="twos")], "What happens at frame 26 of punch?"),
+    ("how long one drawing stays", "The drawing at frame 27 stays until frame 29, on threes until frame 35.",
+     [c("calm", "timing", start_frame=27, end_frame=35, timing="threes")]),
 ]
 WRONG = [
+    ("the wrong end of one drawing", "That drawing stays from frame 26 to 29, on twos until frame 31.",
+     [c("punch", "timing", start_frame=24, end_frame=31, timing="twos")], "What happens at frame 26 of punch?"),
+    ("one drawing, but nothing measured", "That drawing stays until frame 27.", [], "What happens at frame 26 of punch?"),
+    ("the wrong length of one drawing", "The drawing at frame 27 stays for 7 frames, on threes until frame 35.",
+     [c("calm", "timing", start_frame=27, end_frame=35, timing="threes")]),
     ("a wrong count", "punch has 40 drawings.", [c("punch", "drawings", value=40)]),
     ("a count that is off by one", "punch has 33 drawings.", [c("punch", "drawings", value=33)]),
     ("the wrong shot's number", "Shot 1 runs at 20 drawings per second.", [c("punch", "drawings_per_second", shot=1, value=20)]),

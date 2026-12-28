@@ -5,15 +5,16 @@ visitors is stored here.
 """
 import asyncio
 import json
-import queue
 import re
-import threading
+import time
 from pathlib import Path
 
 from lens import tools
 from lens.agent import Agent, AgentProblem
+from server import mcp
 from web import limits
 from web.prepare import HERE, VIDEOS, find_video
+from web.settings import LIVE
 from web.signing import is_ours
 
 CLIPS = {clip["id"]: clip for clip in json.loads((HERE / "clips.json").read_text(encoding="utf-8"))}
@@ -21,7 +22,9 @@ ANSWERS = HERE / "answers.json"  # made by web/save_answers.py
 LONGEST_QUESTION = 400
 MOST_EARLIER = 5  # how many earlier questions Lrb is reminded of
 MOST_BUTTONS = 3
-tools.CLIPS = VIDEOS  # the claim checker looks here, and Agent(clips=...) tells the tools
+tools.CLIPS = VIDEOS
+if LIVE:
+    tools.REPORTS = HERE / "reports"  # measured by Koma before the site was published
 
 NOTE = """On the website
 - You are chatting beside a video player on the Lrb-Lens website. Your name in this chat is Lrb.
@@ -38,10 +41,10 @@ NOTE = """On the website
   Where a shot ends is rarely worth seeing. Don't bring up the frame the video is on unless you are asked
   about "here" or "now".
 - Say what makes the moment interesting. A long hold, or the frame where twos switch to ones, tells the
-  person more than a percentage. Look for one with get_shot before you compare or describe shots.
+  person more than a percentage. Look for one in Koma's report before you compare or describe shots.
 - Explain what the timing does for the viewer in everyday words, as your own take, such as "so the hit lands
   hard" after a hold.
-- If you are asked what happens at a frame, look at the picture and also use get_shot. Say how long that
+- If you are asked what happens at a frame, look at the picture with get_frame. Say how long that
   drawing stays, then what you see. One picture can't show movement, so don't guess what is moving.
 - If you are asked what a term means, explain it, then point to a frame in this clip where it happens.
 - Skip empty lines such as "you can check it out" or "it really comes alive", and don't end by suggesting
@@ -52,7 +55,13 @@ NOTE = """On the website
   "Shot 3 opens on a hold. The drawing at frame 70 stays for 14 frames, so the fight seems to hold its
   breath before it starts again."
 - Frames count from 0. If you are asked how many frames a clip has, say it like "117 frames, numbered
-  0 to 116"."""
+  0 to 116".
+
+Koma's report on {clip}
+Everything Koma measured in this clip is here, and it is exactly what the tools would tell you. "twos 62-75" means
+frames 62 to 75 are on twos. Answer from it straight away. Only use a tool to see a picture (get_frame) or for
+another clip.
+{report}"""
 
 
 def tidy(question):
@@ -103,48 +112,50 @@ def save_answer(clip, question, news):
 
 # ---------- Lrb ----------
 
-class Lrb(threading.Thread):
-    """Keeps the agent awake in the background while the website runs."""
+class Lrb:
+    """Keeps the agent awake while the website runs, and answers one question at a time for each visitor."""
 
     def __init__(self):
-        super().__init__(daemon=True)
-        self.awake = threading.Event()  # set once Lrb is ready, or couldn't start
-        self.problem = self.agent = self.loop = None
+        self.awake = asyncio.Event()  # set once Lrb is ready, or couldn't start
+        self.bedtime = asyncio.Event()
+        self.problem = self.agent = None
 
-    def run(self):
+    async def __aenter__(self):
+        self.life = asyncio.create_task(self.stay_awake())  # in the background, so the page opens straight away
+        return self
+
+    async def __aexit__(self, *problem):
+        self.bedtime.set()
+        await asyncio.wait([self.life], timeout=5)
+
+    async def stay_awake(self):
         try:
-            asyncio.run(self.stay_awake())
+            async with Agent(server=mcp) as self.agent:
+                print("Lrb is ready to chat.", flush=True)
+                self.awake.set()
+                await self.bedtime.wait()
         except AgentProblem as problem:
             self.problem = str(problem)
         except Exception as error:
-            self.problem = f"Lrb could not start: {error}"
+            self.problem = f"Lrb could not start: {error!r}"
         if self.problem and not self.awake.is_set():
             print(f"\nThe website works, but the chat doesn't yet. {self.problem}", flush=True)
         self.awake.set()
 
-    async def stay_awake(self):
-        self.loop, self.bedtime = asyncio.get_running_loop(), asyncio.Event()
-        async with Agent(clips=VIDEOS) as self.agent:
-            print("Lrb is ready to chat.", flush=True)
-            self.awake.set()
-            await self.bedtime.wait()
-
-    def stop(self):
-        if self.is_alive() and self.loop and self.agent:
-            self.loop.call_soon_threadsafe(self.bedtime.set)
-            self.join(5)
-
-    def ask(self, **asked):
+    async def ask(self, **asked):
         """Yields news for the page: steps while Lrb works, then one answer or one problem."""
-        self.awake.wait(60)
-        if self.problem or not self.is_alive() or not self.agent:
-            yield {"problem": self.problem or "Lrb is still waking up. Try again in a moment."}
-            return
-        news = queue.Queue()
-        working = asyncio.run_coroutine_threadsafe(self.answer(news.put, **asked), self.loop)
-        working.add_done_callback(lambda _: news.put(None))
         try:
-            while (item := news.get()) is not None:
+            await asyncio.wait_for(self.awake.wait(), 60)
+        except TimeoutError:
+            pass
+        if self.problem or not self.agent or not self.awake.is_set():
+            yield {"problem": self.problem or "Lrb could not start in time."}
+            return
+        news = asyncio.Queue()
+        working = asyncio.create_task(self.answer(news.put_nowait, **asked))
+        working.add_done_callback(lambda _: news.put_nowait(None))
+        try:
+            while (item := await news.get()) is not None:
                 yield item
         finally:
             working.cancel()  # does nothing if it finished, and stops using Gemini if the visitor left
@@ -157,18 +168,30 @@ class Lrb(threading.Thread):
         names = ", ".join(f"{c['id']} is {c['label']}" for c in CLIPS.values() if find_video(c))
         people = "\n".join(f"  {c['id']}: {c.get('about') or 'nothing to add'}"
                            for c in CLIPS.values())
-        note = NOTE.format(clip=clip, people=people, title=CLIPS[clip]["title"], frame=frame, names=names)
+        note = NOTE.format(clip=clip, people=people, title=CLIPS[clip]["title"], frame=frame, names=names,
+                           report=tools.whole_report(clip, frame))
         chat = self.agent.new_chat(note, earlier)
-        chat.on_reply = limits.count_gemini
+        counting, started = [], time.monotonic()
+        chat.on_reply = lambda: counting.append(asyncio.create_task(asyncio.to_thread(limits.count_gemini)))
         try:
             reply = await chat.ask(question, on_step, lambda seconds: tell({"wait": seconds}))
             tell({"answer": with_full_names(reply.text), "plain": reply.text, "status": label_for(reply),
                   "number": main_number(reply), "jumps": find_jumps(reply, clip)})
+            if not LIVE:  # never on the live site, where chats belong to visitors
+                print(f"\n{clip}: {question}\n  {reply.text}  [{label_for(reply)}]", flush=True)
+                for number, draft in enumerate(reply.drafts, 1):
+                    for problem in draft["problems"]:
+                        print(f"  Checker, try {number}: {problem}", flush=True)
         except AgentProblem as problem:
             tell({"problem": str(problem), "used_gemini": chat.replies > 0})
         except Exception as error:
             print(f"The chat had a problem: {error!r}", flush=True)
             tell({"problem": "Something went wrong. Try asking again.", "used_gemini": chat.replies > 0})
+        finally:
+            print(f"This question took {time.monotonic() - started:.1f}s. Gemini: {', '.join(chat.tries) or 'not asked'}",
+                  flush=True)
+            if counting:
+                await asyncio.shield(asyncio.gather(*counting, return_exceptions=True))
 
 
 def with_full_names(text):

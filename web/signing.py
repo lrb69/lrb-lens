@@ -5,13 +5,17 @@ import os
 import secrets
 from pathlib import Path
 
+from web.settings import LIVE
+
 SAVED = Path("results/secret.txt")  # never published, because .gitignore skips the results folder
 
 
 def read_secret():
-    """From the LRB_SECRET setting when the site is hosted. Otherwise it is made once and kept on this computer."""
-    if os.environ.get("LRB_SECRET"):
-        return os.environ["LRB_SECRET"].encode()
+    """On your computer it is made once and kept. The live site can't keep files, so it makes the same secret
+    every time from the Gemini key, which only the server has. The key can't be worked out from it."""
+    if LIVE:
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        return hmac.new(key.encode(), b"lrb-lens signing", hashlib.sha256).digest() if key else secrets.token_bytes(32)
     if not SAVED.exists():
         SAVED.parent.mkdir(parents=True, exist_ok=True)
         SAVED.write_text(secrets.token_hex(32), encoding="utf-8")

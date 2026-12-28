@@ -1,17 +1,16 @@
 """The neural network that decides whether each pair of frames is a new drawing."""
 import sys
-from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
 
+from lens import MODEL_FILE
 from lens.measure import NAMES
 
 REACH = 4       # look at 4 pairs before and 4 pairs after
 EPOCHS = 60
 MODELS = 5      # train 5 networks and average them, for steadier answers
-MODEL_FILE = Path("models/timing_model.pt")
 
 
 INPUTS = len(NAMES) * 3 + 1

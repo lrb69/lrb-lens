@@ -3,9 +3,8 @@ import sys
 
 import numpy as np
 
-from lens import rules
+from lens import MODEL_FILE, rules
 from lens.measure import measure
-from lens.network import MODEL_FILE, decide_with_model
 from lens.shots import colours, find_cuts
 from lens.video import Clip
 
@@ -52,7 +51,11 @@ def analyze(path, use_rules=False):
     clip = Clip(path)
     measured, looks = look_through(clip)
     use_network = MODEL_FILE.exists() and not use_rules
-    new = decide_with_model(measured) if use_network else rules.decide(measured)
+    if use_network:
+        from lens.network import decide_with_model  # PyTorch is big, so load it only when it's needed
+        new = decide_with_model(measured)
+    else:
+        new = rules.decide(measured)
     new = np.array(new, bool)
     cuts = find_cuts(looks)
     new[[c - 1 for c in cuts]] = True  # a new shot always starts with a new drawing

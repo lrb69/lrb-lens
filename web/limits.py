@@ -1,13 +1,17 @@
 """Stops visitors from using up the free Gemini requests, which everyone shares.
 
 Suggested questions have saved answers, so they never count. A question that fails counts only if Gemini
-had already done some work on it.
+had already done some work on it. The counts are kept in a file on your computer, and in a small online
+database (Redis) on the live site, because Vercel doesn't keep files between visits.
 """
 import json
+import os
 import threading
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from web.settings import LIVE
 from web.signing import scramble
 
 EACH_VISITOR = 10  # questions a day for one visitor
@@ -17,33 +21,16 @@ SAVED = Path("results/usage.json")
 one_at_a_time = threading.Lock()
 warned = set()  # the days we already warned about
 
+ALL_USED = (f"That's all {EACH_VISITOR} of your questions for today! Come back tomorrow for more. "
+            "The suggested questions still work.")
+SITE_FULL = ("Lots of people have asked me things today, so I'm out of answers until tomorrow. "
+             "The suggested questions still work.")
+NO_COUNTS = "I can't answer right now. Try again in a little while. The suggested questions still work."
+
 
 def today():
     """Gemini's free limit starts again at midnight in California, so ours does too."""
     return (datetime.now(timezone.utc) - timedelta(hours=8)).date().isoformat()
-
-
-def read_counts():
-    try:
-        kept = json.loads(SAVED.read_text(encoding="utf-8"))
-        if kept["day"] == today():
-            return kept
-    except (OSError, ValueError, KeyError, TypeError):
-        pass  # no file yet, or a damaged one
-    return {"day": today(), "everyone": 0, "gemini": 0, "visitors": {}}
-
-
-def write_counts(counts):
-    SAVED.parent.mkdir(parents=True, exist_ok=True)
-    SAVED.write_text(json.dumps(counts), encoding="utf-8")
-
-
-def count_gemini():
-    """Called every time Gemini answers, so the count is right even if the visitor leaves halfway."""
-    with one_at_a_time:
-        counts = read_counts()
-        counts["gemini"] = counts.get("gemini", 0) + 1
-        write_counts(counts)
 
 
 def name_for(address):
@@ -51,22 +38,86 @@ def name_for(address):
     return scramble("visitor", today(), address)[:16]
 
 
-def change(address, by):
-    """Add to this visitor's count, or take a question back. Returns what they have left, or why they can't ask."""
-    with one_at_a_time:
-        counts, name = read_counts(), name_for(address)
-        used = counts["visitors"].get(name, 0)
-        if by > 0 and used >= EACH_VISITOR:
-            return None, (f"That's all {EACH_VISITOR} of your questions for today! Come back tomorrow for more. "
-                          "The suggested questions still work.")
-        if by > 0 and (counts["everyone"] >= WHOLE_SITE or counts.get("gemini", 0) >= GEMINI_CALLS):
-            if today() not in warned:
-                warned.add(today())
-                print(f"WARNING: today's limit is used up ({counts['everyone']} questions, "
-                      f"{counts.get('gemini', 0)} Gemini calls). New questions are refused until tomorrow.", flush=True)
-            return None, ("Lots of people have asked me things today, so I'm out of answers until tomorrow. "
-                          "The suggested questions still work.")
-        counts["visitors"][name] = max(0, used + by)
-        counts["everyone"] = max(0, counts["everyone"] + by)
-        write_counts(counts)
-        return EACH_VISITOR - counts["visitors"][name], None
+class FileCounts:
+    """For your own computer."""
+
+    def read(self):
+        try:
+            kept = json.loads(SAVED.read_text(encoding="utf-8"))
+            if kept["day"] == today():
+                return kept
+        except (OSError, ValueError, KeyError, TypeError):
+            pass  # no file yet, or a damaged one
+        return {"day": today(), "everyone": 0, "gemini": 0, "visitors": {}}
+
+    def add(self, visitor=0, everyone=0, gemini=0, name=None):
+        """Change the counts, and return the new (visitor, everyone, gemini)."""
+        with one_at_a_time:
+            counts = self.read()
+            counts["everyone"] = max(0, counts["everyone"] + everyone)
+            counts["gemini"] = max(0, counts.get("gemini", 0) + gemini)
+            if name:
+                counts["visitors"][name] = max(0, counts["visitors"].get(name, 0) + visitor)
+            SAVED.parent.mkdir(parents=True, exist_ok=True)
+            SAVED.write_text(json.dumps(counts), encoding="utf-8")
+            return counts["visitors"].get(name, 0), counts["everyone"], counts["gemini"]
+
+
+class RedisCounts:
+    """For the live site. Redis changes a count in one step, so two visitors at once can't confuse it."""
+
+    def __init__(self):
+        self.url = os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL") or ""
+        self.token = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN") or ""
+
+    def add(self, visitor=0, everyone=0, gemini=0, name=None):
+        if not self.url or not self.token:
+            raise OSError("The database for counting questions isn't connected.")
+        start = f"lrb:{today()}"
+        steps = [(f"{start}:visitor:{name or 'nobody'}", visitor), (f"{start}:everyone", everyone),
+                 (f"{start}:gemini", gemini)]
+        orders = [["INCRBY", key, str(by)] for key, by in steps] + [["EXPIRE", key, "172800"] for key, _ in steps]
+        request = urllib.request.Request(
+            f"{self.url.rstrip('/')}/multi-exec", json.dumps(orders).encode(), method="POST",
+            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=5) as reply:
+            results = json.load(reply)
+        return tuple(int(one["result"]) for one in results[:3])
+
+
+counts = RedisCounts() if LIVE else FileCounts()
+
+
+def use_question(address):
+    """Take one question from this visitor. Returns how many are left, or why they can't ask."""
+    name = name_for(address)
+    try:
+        mine, everyone, gemini = counts.add(visitor=1, everyone=1, name=name)
+        if mine <= EACH_VISITOR and everyone <= WHOLE_SITE and gemini < GEMINI_CALLS:
+            return EACH_VISITOR - mine, None
+        counts.add(visitor=-1, everyone=-1, name=name)
+    except Exception as error:  # if we can't count, we don't answer, so the limit can't be skipped
+        print(f"Could not count a question: {error!r}", flush=True)
+        return None, NO_COUNTS
+    if mine > EACH_VISITOR:
+        return None, ALL_USED
+    if today() not in warned:
+        warned.add(today())
+        print(f"WARNING: today's limit is used up ({everyone - 1} questions, {gemini} Gemini calls). "
+              "New questions are refused until tomorrow.", flush=True)
+    return None, SITE_FULL
+
+
+def give_back(address):
+    try:
+        counts.add(visitor=-1, everyone=-1, name=name_for(address))
+    except Exception as error:
+        print(f"Could not give a question back: {error!r}", flush=True)
+
+
+def count_gemini():
+    """Called every time Gemini answers, so the count is right even if the visitor leaves halfway."""
+    try:
+        counts.add(gemini=1)
+    except Exception as error:
+        print(f"Could not count a Gemini call: {error!r}", flush=True)

@@ -1,17 +1,17 @@
 """The things an AI can ask Lrb-Lens to do. Every answer comes from measurements."""
 import json
-import os
 import threading
 from pathlib import Path
 
 import cv2
 
-from lens.network import MODEL_FILE
+from lens import MODEL_FILE
 from lens.timing import analyze, find_sections
 from lens.video import Clip
 
-CLIPS = Path(os.environ.get("LRB_CLIPS", "clips"))  # the website uses its own folder of videos
+CLIPS = Path("clips")  # the website uses its own folder of videos
 SAVED = Path("results/saved")
+REPORTS = None  # a folder of finished reports, for the live website, which has no PyTorch to make them
 CODE_VERSION = 2  # raise this when the analysis changes, so old saved results are redone
 TIMINGS = ["ones", "twos", "threes", "fours", "hold"]
 one_at_a_time = threading.Lock()
@@ -46,6 +46,8 @@ def version_of(path):
 
 def read_saved(path):
     """The saved analysis of a clip, or None if there isn't one that is still right."""
+    if REPORTS:
+        return json.loads((REPORTS / f"{path.stem}.json").read_text(encoding="utf-8"))
     try:
         kept = json.loads((SAVED / f"{path.name}.json").read_text(encoding="utf-8"))
         return kept["report"] if kept["version"] == version_of(path) else None
@@ -136,6 +138,30 @@ def find_moments(clip, timing, min_frames=1):
                                 "frames": length, "drawings": s["drawings"]})
     moments.sort(key=lambda m: -m["frames"])
     return {"clip": path.name, "timing": wanted, "found": len(moments), "longest_first": moments[:10]}
+
+
+def whole_report(clip, frame):
+    """Everything Koma measured in a clip, as short text. The website gives it to Lrb together with the question,
+    so Lrb can often answer straight away instead of asking for it first."""
+    path, report = load(clip)
+    last = report["frames"] - 1
+
+    def sum_up(part):
+        share = ", ".join(f"{n}% {timing}" for timing, n in part["percent_of_frames"].items())
+        return (f"frames {part['start_frame']} to {part['end_frame']} ({part['frames']} frames), {part['drawings']} "
+                f"drawings, {part['drawings_per_second']} drawings per second, {share}")
+
+    lines = [f"Whole clip, at {report['fps']} frames per second: {sum_up(describe(report, 0, last)[0])}"]
+    for number, (a, b) in enumerate(shots_of(report), 1):
+        summary, sections = describe(report, a, b)
+        parts = "; ".join(f"{s['timing']} {s['start_frame']}-{s['end_frame']}" for s in sections)
+        lines.append(f"Shot {number}: {sum_up(summary)}. In order: {parts}")
+    starts = [0] + report["new_drawings"] + [last + 1]
+    frame = min(frame, last)
+    now = sum(s <= frame for s in starts)
+    lines.append(f"The drawing on frame {frame} stays from frame {starts[now - 1]} to {starts[now] - 1}, which is "
+                 f"{starts[now] - starts[now - 1]} frame(s).")
+    return "\n".join(lines + [f"Note: {note}" for note in report["notes"]])
 
 
 def compare_shots(clip, shot_a, shot_b, other_clip=""):

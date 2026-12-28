@@ -11,8 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from lens import tools
-from lens.network import MODEL_FILE
+from lens import MODEL_FILE, tools
 from lens.timing import analyze
 
 HERE = Path(__file__).parent
