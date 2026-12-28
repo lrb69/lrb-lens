@@ -1,0 +1,153 @@
+/* What all three looks share. The colours, fonts and panel shapes are in the looks folder. */
+:root {
+  --u: calc(100cqw / 1280);    /* one step of the design, which was drawn 1280 wide */
+  --edge: calc(40 * var(--u));
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--ink); font: var(--font); font-size: 17px; line-height: 1.42; }
+h1, h2, p { margin: 0; }
+canvas, video, img { display: block; }
+
+button, .links a {
+  min-height: 48px; padding: 0 22px; border: var(--border) solid var(--ink); border-radius: var(--round);
+  background: var(--button); color: var(--ink); font: inherit; cursor: pointer;
+}
+button:disabled { cursor: default; opacity: 0.6; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) {
+  button:hover:not(:disabled), .links a:hover { background: var(--accent); color: var(--on-accent); }
+  .line i:not(.on):hover { filter: brightness(0.75); }
+}
+[aria-pressed="true"], .links .first { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- The book: a spine on each side, the page in the middle ---------- */
+body {
+  display: grid; justify-content: center;
+  grid-template-columns: var(--spine) minmax(0, 1400px) var(--spine);
+  --spine: clamp(66px, 7.4vw, 124px);
+}
+main { grid-column: 2; grid-row: 1; position: relative; container-type: inline-size; min-width: 0; padding-top: 14px; }
+
+.spine {
+  grid-row: 1; position: sticky; top: 14px; height: calc(100vh - 28px); margin: 14px auto;
+  width: calc(var(--spine) * 0.82); padding: 18px 0; font-size: calc(var(--spine) / 11);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+}
+.spine-left { grid-column: 1; }
+.spine-right { grid-column: 3; }
+.volume, .name, .badge { font: var(--title-font); }
+.volume { font-size: 5.4em; line-height: 1; }
+.names { display: flex; align-items: center; gap: 0.6em; writing-mode: vertical-rl; flex-direction: column-reverse; white-space: nowrap; }
+.name { font-size: min(3.9em, 5.2vh); line-height: 1; }
+.japanese { font: var(--japanese-font); font-size: 1.6em; line-height: 1; letter-spacing: 0.12em; }
+.badge { font-size: 2.1em; line-height: 1; border: 2px solid; padding: 0.25em 0.35em; }
+
+/* ---------- The clip ---------- */
+.stage { position: relative; overflow: hidden; }
+#screen { position: absolute; inset: 0; width: 100%; height: 100%; }     /* the cover fills the panel */
+#video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.no-manga #screen, .no-manga .still { display: none; }
+.no-manga #video { inset: 0; width: 100%; height: 100%; opacity: 1; object-fit: contain; }
+.still { width: 100%; height: 0; min-height: 100%; }
+.title { pointer-events: none; transition: opacity 0.35s; }
+.title h1 { font: var(--title-font); line-height: 1; white-space: nowrap; }
+.title p { font: var(--japanese-font); white-space: nowrap; }
+.controls { position: absolute; z-index: 4; display: flex; align-items: center; gap: 10px; }
+.sound { width: 54px; min-height: 54px; padding: 0; border-width: 2px; border-radius: 27px; display: grid; place-items: center; }
+.sound svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sound path:first-child { stroke: none; }
+.sound:not(.on) .waves, .sound.on .cross, .sound span, .sound:disabled svg { display: none; }
+.sound:disabled { width: auto; min-height: 36px; padding: 0 14px; font-size: 14px; opacity: 0.85; }
+.sound:disabled span { display: inline; }
+.play { position: relative; min-height: 54px; padding: 0 28px; border-width: 2px; border-radius: 27px; font-size: 19px; }
+
+/* ---------- The timing strip ---------- */
+.strip { display: flex; gap: 12px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.shot { flex: var(--frames) 0 0; min-width: 0; }
+.line { display: flex; gap: 2px; height: 56px; }
+.line i { flex: 1 0 0; min-width: 0; background: var(--box); border: var(--box-line); }
+.line i.on { position: relative; background: var(--box-on); }
+.line i.on::after {            /* the handle, on the exact frame */
+  content: ""; position: absolute; z-index: 1; inset: -9px auto -9px calc(var(--through, 0) * 100%); width: 8px;
+  transform: translateX(-50%); border-radius: 4px; background: var(--handle); box-shadow: 0 0 0 2px var(--handle-edge);
+}
+.tight .line { gap: 1px; }
+.tight .line i { border-width: 1px 0.5px; }
+.captions { display: flex; justify-content: space-between; gap: 20px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+#place { white-space: nowrap; }
+#frame {
+  width: 3.6em; height: 32px; margin: -5px 2px; padding: 0 4px; border: 2px solid currentColor; border-radius: calc(var(--round) / 3);
+  background: none; color: inherit; font: inherit; font-size: max(16px, 1em); text-align: center; appearance: textfield; -moz-appearance: textfield;
+}
+#frame::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+
+/* ---------- Words ---------- */
+.steps { display: flex; gap: 10px; }
+.steps button { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; }
+
+/* ---------- Clips and looks ---------- */
+.clips { position: relative; display: flex; gap: 10px; }
+.clips img { width: 100%; object-fit: cover; }
+.looks { display: flex; width: min(480px, 100% - 28px); margin: 40px auto 0; border: var(--border) solid var(--line); border-radius: var(--round); overflow: hidden; background: var(--button); }
+.looks button { flex: 1 1 0; padding: 0 6px; border: 0; border-radius: 0; white-space: nowrap; }
+.ink-switch { display: block; margin: 10px auto 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Credits and contact ---------- */
+footer { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px 64px; }
+footer h2 { font: var(--title-font); font-size: 34px; line-height: 1.1; margin-bottom: 18px; }
+footer p { margin-bottom: 13px; }
+footer strong { font-size: 18px; }
+footer .me { font-size: 22px; line-height: 1.7; }
+.small { font-size: 15px; }
+footer p:not(.links) a { color: inherit; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.links a { display: flex; align-items: center; text-decoration: none; }
+
+/* ---------- Smaller screens: the play button becomes a round icon ---------- */
+@media (max-width: 1000px) {
+  .sound:not(:disabled) { width: 48px; min-height: 48px; }
+  .play:not(.message) { width: 60px; min-height: 60px; padding: 0; border-radius: 50%; font-size: 0; }
+  .play:not(.message)::before { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 24px; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+  .play:disabled:not(.message) { font-size: 16px; }          /* the percentage, then the icon */
+  .play:disabled:not(.message)::before { content: none; }
+  .playing .play::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+/* ---------- Phones and small tablets: one column, and the spines become the bar at the top ---------- */
+@media (max-width: 980px) {
+  :root { --edge: 14px; }
+  body { font-size: 16px; grid-template-columns: 1fr 1.5fr; grid-template-rows: auto 1fr; --spine: 100%; }
+  main { grid-column: 1 / 3; grid-row: 2; width: min(100%, 640px); justify-self: center; }
+  .spine { z-index: 6; top: 0; width: auto; height: 48px; margin: 0; padding: 0 12px; gap: 8px; font-size: 16px; border-radius: 0 !important; flex-direction: row-reverse; }
+  .spine-left { grid-column: 1; justify-content: flex-end; }
+  .spine-right { grid-column: 2; }
+  .names { writing-mode: horizontal-tb; }
+  .name { font-size: clamp(14px, 4vw, 19px); }
+  .spine-left .name { font-size: 21px; }
+  .volume { font-size: 24px; }
+  .japanese, .badge, .spine-left .volume { display: none; }
+  .controls { flex-direction: column-reverse; align-items: flex-end; }
+  .sound:not(:disabled) { margin-right: 6px; }      /* centred over the play button */
+  .controls:has(.message) { left: 14px; }
+  .message + .sound { display: none; }
+  .play.message { font-size: 16px; }
+
+  .strip { flex-direction: column; gap: 5px; }
+  .shot { display: flex; align-items: center; gap: 10px; flex: none; }
+  .shot::before { content: attr(data-name); width: 50px; font-size: 14px; white-space: nowrap; }
+  .line { width: calc((100% - 60px) * var(--share)); min-width: 18px; height: 30px; gap: 1px; }
+  .tight .line { gap: 0.5px; }
+  .line i.on::after { top: -4px; bottom: -4px; }
+  .captions > span:first-child { display: none; }
+
+  .clips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .clips button { flex: 0 0 126px; padding: 0; display: flex; flex-direction: column; overflow: hidden; text-align: left; font-size: 14px; line-height: 1.2; }
+  .clips img { display: block !important; height: 68px; }
+  .clips span { padding: 7px 9px; }
+  footer { grid-template-columns: 1fr; }
+  .links a { flex: 1 1 auto; justify-content: center; padding: 0 10px; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

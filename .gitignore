@@ -1,0 +1,19 @@
+# Secrets. Never publish these
+.env
+.env.*
+
+# Clips and films belong to their creators
+/clips/
+/films/
+/web/videos/
+/web/site/clips/
+
+# Made while running
+.venv/
+__pycache__/
+/results/
+.vercel/
+
+# Spare models and pictures from the first attempt
+archive/**/*.pt
+archive/**/*.png

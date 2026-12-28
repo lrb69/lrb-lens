@@ -1,0 +1,208 @@
+# Lrb-Lens
+
+**Watch an anime fight, see how long every drawing stays on screen, and ask why it feels so fast.**
+
+![Lrb-Lens showing a Superman clip as a manga page, with a timing strip below](docs/fight.jpg)
+
+Animation is drawn, and artists choose how long each drawing stays on screen. A new drawing in
+every frame ("on ones") looks smooth and fast. Holding each one for two or three frames ("twos",
+"threes") looks snappier, and a long hold is a pause. Lrb-Lens measures this and explains it.
+
+## What it does
+
+- **Redraws the video as manga** while it plays, with ink lines and dots, on the graphics chip (WebGL)
+- **Shows every drawing as a box**, as wide as the time it stays. Slide along it, or type a frame number
+- **Answers questions** through an AI agent called Lrb, with buttons that jump to the frame he means
+- **Checks his numbers.** Code compares every measured number with the clip before you see it
+- **Three looks:** Fight page, Flashback and Shoujo petals. It works on laptops, Android and iPhone
+
+| Ask Lrb | Flashback | Shoujo petals |
+|---|---|---|
+| ![The chat, answering which shot moves fastest](docs/chat.jpg) | ![The black Flashback look](docs/flashback.jpg) | ![The pink Shoujo petals look](docs/shojo.jpg) |
+
+## How it works
+
+```
+A question from the website or the terminal
+     |
+  Agent (Gemini)  <-- MCP -->  Tools  -->  Koma, the timing model
+     |
+  Claim checker   -- something wrong? back to the agent, at most twice
+     |
+  Answer, marked as checked or shown with a warning
+```
+
+| Part | What it does |
+|---|---|
+| **Koma** (`lens/network.py`) | A small PyTorch model I trained. It decides whether each frame shows a new drawing |
+| **Tools** (`server.py`) | Six MCP tools, such as `analyze_clip` and `find_moments`. Any app that supports MCP can use them |
+| **Agent** (`lens/agent.py`) | Gemini chooses the tools, reads the results and explains them in plain words |
+| **Claim checker** (`lens/checker.py`) | Code that compares every number in an answer with Koma's measurements |
+| **Website** (`web/`) | Plain HTML, CSS and JavaScript. Koma measures each clip once, before anyone visits |
+
+## Koma, the timing model
+
+Koma is the Japanese word for a single frame. The model is five 1D convolutional networks whose
+answers are averaged. It never sees the picture. It reads 14 numbers that describe how much really
+changed between two frames, after rain is removed and camera movement is undone.
+
+It was trained on 1,179 frame pairs that I labelled by hand, from 7 clips.
+
+| Test | Pairs | Rules | Koma |
+|---|---|---|---|
+| Training clips, each hidden in turn | 1,179 | 90.1% | **94.7%** |
+| New scenes from a show it had trained on | 223 | **94.6%** | 91.9% |
+| A show it had never seen (earlier version) | not noted | 79.2% | **79.6%** |
+
+"Rules" is a hand-written baseline, and it beat Koma on the new scenes. Always giving the most common
+answer scores 61.0% there. After that test I added a check for completely frozen shots, which raises
+Koma to 96.0% on the same scenes. I report 91.9% because I made the check after seeing the mistakes.
+
+My first network, trained only on generated stick figures, scored 65.7% on two held-out clips.
+
+## The agent
+
+These scores are from before the website and some later changes to its instructions.
+
+| Test | Answered correctly |
+|---|---|
+| Practice questions, first run | 26 of 28 marked automatically, 28 of 28 after checking the two misses by hand |
+| **Final questions, never seen before, run once** | **8 of 9** |
+
+Four more questions were open anime chat, which I judged myself. All four were good. The agent has since been
+limited to animation only.
+
+The final questions included spelling mistakes, Hindi, and clips that don't exist. The miss: asked
+"Since fight1 has 12 shots, which one is the busiest?", it picked the right shot but never said that
+the clip has 5. It is now told to correct false facts first. The score is from before that change.
+
+"Correct" means that the answer matches Koma. It does not mean that Koma is always right.
+
+### Did the claim checker help?
+
+I read every draft from all three runs, because my own report first counted its false alarms as wins.
+
+| Run | Questions | Answers with a wrong fact, first draft | After the checker |
+|---|---|---|---|
+| 1 | 31 | 3 | 1, shown with a warning |
+| 2 | 31 | 0 | 0 |
+| Final | 10 | 0 | 0 |
+
+- Two of the three mistakes were the same one: calling frames 0 to 90 "90 frames" instead of 91.
+  Having the tools return the frame count stopped it. Fixing the cause did more than checking for it.
+- The checker also did harm. Its false alarms put a warning on one correct answer, and turned an exact
+  "82 frames" into a vaguer "90 percent". Both causes are fixed.
+- It can catch false statements, but not missing ones, such as the 12 shots above.
+
+### What testing it by hand found
+
+The tests above passed, and then using the website like a visitor still found real problems:
+
+| What happened | What I changed |
+|---|---|
+| It named the wrong characters in a clip | It no longer names characters, because nothing measures them |
+| It made up how long a character was on screen, then agreed with me when I pushed back | It must check before agreeing. "Checked" now appears only when Koma measured something |
+| I typed "Hhm" and it showed its private planning | It must use its answer tool, and code blocks planning. That message is now a test |
+| The page said "nothing moves" during a hold, but blood and background were moving | I corrected the page after looking at the frames |
+
+## Keeping it safe
+
+The Gemini key stays on the server. Visitors get 10 questions a day, and the whole site stops at 450
+Gemini calls, so the free limit can't be used up. Suggested questions have saved answers that cost nothing.
+
+A copy of the site was attacked on purpose before publishing. Fifteen questions that failed on purpose used 45 Gemini
+calls without counting once, so now they count. Broken requests are refused, and Lrb's answers are signed so
+that nobody can fake the chat history. The limit goes by internet address, so a VPN gets around it, and people
+in one office share it.
+
+## Limits
+
+- **A hold does not mean that nothing moves.** Koma counts new drawings, so a fast camera move over one
+  painting counts as a hold. In one clip that lasts 18 frames.
+- Koma learned from few clips, labelled by one person, and this version has not been tested on a
+  completely new show.
+- It misses some new drawings in dark, fast fights and during quick camera moves.
+- It measures change and does not recognise objects or characters.
+- Shot cuts are found by hand-tuned rules. They found about 92% of 900 test cuts that I made by joining clips.
+- It expects animation at 24 frames per second. Copies at 30 or 60 are converted back, and clips can
+  be up to 2 minutes long.
+- The claim checker covers timing and frame numbers. It can't check anything else the agent says.
+- The agent was tested on 41 questions by its own author, which is a small test.
+
+## Project structure
+
+```
+lrb-lens/
+├── ask.py          chat with the agent in the terminal
+├── analyze.py      timing report for one clip
+├── server.py       offers the tools through MCP
+├── lens/           the code behind it all
+│   ├── agent.py, checker.py, tools.py            answering questions
+│   ├── timing.py, shots.py, video.py             reading a clip
+│   └── network.py, measure.py, rules.py, labels.py   Koma
+├── web/            the website
+│   ├── start.py, prepare.py, clips.json          opening the site
+│   ├── chat.py, save_answers.py, answers.json    the chat with Lrb
+│   ├── limits.py, signing.py                     limits and signatures
+│   └── site/                                     the page itself
+├── training/       label clips, train Koma and score it
+├── tests/          tests for the checker, the agent and the tools
+├── models/         the trained model
+├── data/           my hand-made labels
+├── docs/           the pictures on this page
+└── archive/        my first attempt, which scored 65.7%
+```
+
+## Run it
+
+You need Python 3.13. The clips are not included, because most of them are copyrighted.
+
+```
+pip install -r requirements.txt
+```
+
+For the agent, create a free Gemini key and save it in a file called `.env`:
+
+```
+GEMINI_API_KEY=your-key-here
+```
+
+**The website:** put your videos in `web/videos`, named after the ids in `web/clips.json`, such as
+`superman.mp4`. The questions and answers there were written for my clips, so change them for yours.
+
+| Command | What it does |
+|---|---|
+| `python -m web.start` | Open the website. Add `--phone` to try it on a phone on the same Wi-Fi |
+| `python -m web.start --no-limit` | The same, with no question limit on your own computer |
+| `python -m web.save_answers` | Save answers to the suggested questions, after you approve each one |
+
+**The terminal:** put your clips in a folder called `clips`.
+
+| Command | What it does |
+|---|---|
+| `python ask.py` | Chat with the agent. Your questions, and any frames it looks at, are sent to Google |
+| `python analyze.py clips/my_clip.mp4` | Timing report for one clip, with no AI or internet |
+| `python -m tests.test_checker` | Try to fool the claim checker, 60 cases (no key needed) |
+| `python -m tests.try_tools clip_a.mp4 clip_b.mp4` | Try the MCP tools |
+| `python -m tests.ask_questions` | Test the agent. The questions are about my clips, so change them for yours |
+| `python -m training.label clips/my_clip.mp4` | Label a clip by hand |
+| `python -m training.train` | Train Koma again on every labelled clip |
+| `python -m training.score clips/my_clip.mp4` | Score Koma on a labelled clip |
+
+## Related work
+
+Ideas on pan correction and cadence came from studying
+[aniSaku](https://github.com/Orken1119/sakugabooru-bot),
+[AnimeCadence](https://github.com/tazmannner/ComfyUI-H3-AnimeCadence),
+[Ai_Anime_True_60fps](https://github.com/Godzilla9199/Ai_Anime_True_60fps) and
+[Chen and Zwicker, 2022](https://arxiv.org/abs/2111.12792). No code was copied from them.
+
+## Credits and note
+
+The pictures on this page are from *Superman: Terror on the Midway* (1942), directed by Dave Fleischer and
+made by Fleischer Studios. The website also shows short clips from *Jujutsu Kaisen* (animated by MAPPA, manga
+by Gege Akutami) and *Sword of the Stranger* (directed by Masahiro Ando, made by Bones). Every clip belongs
+to its creators.
+
+Built with AI assistance. I labelled the data, trained Koma, made the design decisions, and tested the site on
+real phones.

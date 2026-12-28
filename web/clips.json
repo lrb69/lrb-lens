@@ -1,0 +1,52 @@
+[
+  {
+    "id": "jjk-1", "label": "JJK 1",
+    "title": "Jujutsu Kaisen", "japanese": "呪術廻戦", "volume": 1,
+    "pictures": [20, 108, 102], "frames": 117,
+    "about": "From frame 108 a swordsman is cut on the forehead. His face stays on one drawing while the blood and the background keep moving.",
+    "question": "Which drawing is held longest?",
+    "answer": "The last one. His face holds for 9 frames while the blood moves.", "answer_frame": 108,
+    "short_answer": ["The last one. His face holds for", "9 frames."],
+    "ask": ["Which shot moves fastest?", "What does “on twos” mean?"]
+  },
+  {
+    "id": "jjk-2", "label": "JJK 2",
+    "title": "Jujutsu Kaisen", "japanese": "呪術廻戦", "volume": 2,
+    "pictures": [34, 88, 79], "frames": 91,
+    "about": "",
+    "question": "Is this fight on ones or twos?",
+    "answer": "Twos. Most drawings stay for 2 frames.", "answer_frame": 3,
+    "short_answer": ["Twos. Most drawings stay for", "2 frames."],
+    "ask": ["Does it ever use ones?", "Why twos and not ones?"]
+  },
+  {
+    "id": "sword-1", "label": "Sword of the Stranger 1",
+    "title": "Sword of the Stranger", "japanese": "ストレンヂア 無皇刃譚", "volume": 1,
+    "pictures": [73, 19, 135], "frames": 156,
+    "about": "",
+    "question": "When does he start moving on ones?",
+    "answer": "At frame 18. Then every frame is a new drawing.", "answer_frame": 18,
+    "short_answer": ["After a slow start, he switches at", "frame 18."],
+    "ask": ["Compare shots 1 and 2", "Is shot 2 on twos?"]
+  },
+  {
+    "id": "sword-2", "label": "Sword of the Stranger 2",
+    "title": "Sword of the Stranger", "japanese": "ストレンヂア 無皇刃譚", "volume": 2,
+    "pictures": [116, 72, 107], "frames": 155,
+    "about": "From frame 83 to frame 100 the camera sweeps quickly past a mountain and the sky in the rain, with nobody on screen, so Koma counts it as one held drawing. At frame 101 a person in a wide hat and a red cloak appears.",
+    "question": "What is moving at frame 83?",
+    "answer": "Only the camera and the rain. Nobody appears until frame 101.", "answer_frame": 83,
+    "short_answer": ["Only the camera and rain, until", "frame 101."],
+    "ask": ["Which shot moves fastest?", "Is shot 1 on twos?"]
+  },
+  {
+    "id": "superman", "label": "Superman",
+    "title": "Superman", "japanese": "スーパーマン", "volume": 1,
+    "pictures": [170, 62, 240], "frames": 250,
+    "about": "",
+    "question": "When does shot 2 switch to ones?",
+    "answer": "At frame 62. Then every frame is a new drawing.", "answer_frame": 62,
+    "short_answer": ["The gorilla starts moving on ones at", "frame 62."],
+    "ask": ["Which shot moves fastest?", "Is shot 3 on twos?"]
+  }
+]

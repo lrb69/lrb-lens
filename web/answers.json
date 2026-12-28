@@ -1,0 +1,211 @@
+[
+ {
+  "clip": "jjk-1",
+  "question": "Which shot moves fastest?",
+  "measured": [
+   117,
+   70
+  ],
+  "news": {
+   "answer": "Shot 1 moves the fastest at 17.4 drawings per second, bringing plenty of fluid motion to the fight.",
+   "plain": "Shot 1 moves the fastest at 17.4 drawings per second, bringing plenty of fluid motion to the fight.",
+   "status": "checked",
+   "number": "17.4",
+   "jumps": [
+    {
+     "clip": "jjk-1",
+     "frame": 0,
+     "words": "shot 1"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "jjk-1",
+  "question": "What does “on twos” mean?",
+  "measured": [
+   117,
+   70
+  ],
+  "news": {
+   "answer": "On twos means each drawing stays for two frames, which you can see in shot 2 starting at frame 62 where the entire shot runs on twos.",
+   "plain": "On twos means each drawing stays for two frames, which you can see in shot 2 starting at frame 62 where the entire shot runs on twos.",
+   "status": "checked",
+   "number": "",
+   "jumps": [
+    {
+     "clip": "jjk-1",
+     "frame": 62,
+     "words": "frame 62"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "jjk-2",
+  "question": "Does it ever use ones?",
+  "measured": [
+   91,
+   47
+  ],
+  "news": {
+   "answer": "Yes, JJK 2 uses ones for 7 percent of its frames, running at an average of 12.6 drawings per second. You can catch a quick flash of ones at frame 39 to speed up the action.",
+   "plain": "Yes, jjk-2 uses ones for 7 percent of its frames, running at an average of 12.6 drawings per second. You can catch a quick flash of ones at frame 39 to speed up the action.",
+   "status": "checked",
+   "number": "7",
+   "jumps": [
+    {
+     "clip": "jjk-2",
+     "frame": 39,
+     "words": "frame 39"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "jjk-2",
+  "question": "Why twos and not ones?",
+  "measured": [
+   91,
+   47
+  ],
+  "news": {
+   "answer": "Animators use twos, where each drawing stays for two frames, instead of ones, where you get a new drawing in every frame, to save time and effort without making the motion look too choppy. In my take, animating on twos can also give heavier movements a nice, chunky weight that makes hits feel much stronger.",
+   "plain": "Animators use twos, where each drawing stays for two frames, instead of ones, where you get a new drawing in every frame, to save time and effort without making the motion look too choppy. In my take, animating on twos can also give heavier movements a nice, chunky weight that makes hits feel much stronger.",
+   "status": "nothing to check",
+   "number": "",
+   "jumps": []
+  }
+ },
+ {
+  "clip": "sword-1",
+  "question": "Compare shots 1 and 2",
+  "measured": [
+   156,
+   86
+  ],
+  "news": {
+   "answer": "Shot 1 runs at 14.3 drawings per second across 67 frames from frame 0 to frame 66, while shot 2 runs slower at 11.8 drawings per second across 63 frames from frame 67 to frame 129.",
+   "plain": "Shot 1 runs at 14.3 drawings per second across 67 frames from frame 0 to frame 66, while shot 2 runs slower at 11.8 drawings per second across 63 frames from frame 67 to frame 129.",
+   "status": "checked",
+   "number": "14.3",
+   "jumps": [
+    {
+     "clip": "sword-1",
+     "frame": 0,
+     "words": "frame 0"
+    },
+    {
+     "clip": "sword-1",
+     "frame": 67,
+     "words": "frame 67"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "sword-1",
+  "question": "Is shot 2 on twos?",
+  "measured": [
+   156,
+   86
+  ],
+  "news": {
+   "answer": "Yes, shot 2 is mostly on twos, with 95 percent of its frames on twos. It runs at an average of 11.8 drawings per second.",
+   "plain": "Yes, shot 2 is mostly on twos, with 95 percent of its frames on twos. It runs at an average of 11.8 drawings per second.",
+   "status": "checked",
+   "number": "95",
+   "jumps": [
+    {
+     "clip": "sword-1",
+     "frame": 67,
+     "words": "shot 2"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "superman",
+  "question": "Which shot moves fastest?",
+  "measured": [
+   250,
+   168
+  ],
+  "news": {
+   "answer": "Shot 2 moves the fastest at 21.2 drawings per second. It jumps to ones, meaning a new drawing in every frame, at frame 62 to make the punch feel lightning fast.",
+   "plain": "Shot 2 moves the fastest at 21.2 drawings per second. It jumps to ones, meaning a new drawing in every frame, at frame 62 to make the punch feel lightning fast.",
+   "status": "checked",
+   "number": "21.2",
+   "jumps": [
+    {
+     "clip": "superman",
+     "frame": 62,
+     "words": "frame 62"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "superman",
+  "question": "Is shot 3 on twos?",
+  "measured": [
+   250,
+   168
+  ],
+  "news": {
+   "answer": "Yes, shot 3 is almost entirely on twos, running at 12.8 drawings per second, except for a brief switch to ones at frame 104.",
+   "plain": "Yes, shot 3 is almost entirely on twos, running at 12.8 drawings per second, except for a brief switch to ones at frame 104.",
+   "status": "checked",
+   "number": "12.8",
+   "jumps": [
+    {
+     "clip": "superman",
+     "frame": 104,
+     "words": "frame 104"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "sword-2",
+  "question": "Which shot moves fastest?",
+  "measured": [
+   155,
+   72
+  ],
+  "news": {
+   "answer": "Shot 4 moves the fastest at 16 drawings per second, which is much quicker than shot 3 at 8.6. It runs from frame 111 to frame 119, with a quick shift in timing that makes the motion catch your eye.",
+   "plain": "Shot 4 moves the fastest at 16 drawings per second, which is much quicker than shot 3 at 8.6. It runs from frame 111 to frame 119, with a quick shift in timing that makes the motion catch your eye.",
+   "status": "checked",
+   "number": "16",
+   "jumps": [
+    {
+     "clip": "sword-2",
+     "frame": 111,
+     "words": "frame 111"
+    }
+   ]
+  }
+ },
+ {
+  "clip": "sword-2",
+  "question": "Is shot 1 on twos?",
+  "measured": [
+   155,
+   72
+  ],
+  "news": {
+   "answer": "Yes, shot 1 is entirely on twos, meaning each new drawing stays for two frames, running at 12 drawings per second. You can see how steady it is through frame 15.",
+   "plain": "Yes, shot 1 is entirely on twos, meaning each new drawing stays for two frames, running at 12 drawings per second. You can see how steady it is through frame 15.",
+   "status": "checked",
+   "number": "12",
+   "jumps": [
+    {
+     "clip": "sword-2",
+     "frame": 15,
+     "words": "frame 15"
+    }
+   ]
+  }
+ }
+]

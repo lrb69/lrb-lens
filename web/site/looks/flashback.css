@@ -1,0 +1,60 @@
+/* Flashback: white on black, like the flashback pages in a manga. */
+[data-look="flashback"] {
+  color-scheme: dark;
+  --paper: #000; --ink: #fff; --quiet: #cfcfcf; --line: #fff;
+  --accent: #fff; --on-accent: #000; --button: #000;
+  --font: 500 17px "Kaisei Tokumin", serif;
+  --title-font: 800 17px "Kaisei Tokumin", serif;
+  --japanese-font: 800 17px "Kaisei Tokumin", serif;
+  --border: 1.5px; --round: 0;
+  --box: transparent; --box-on: #fff; --box-line: 1px solid #fff;
+  --handle: #fff; --handle-edge: #000;
+
+  strong { font-weight: 800; }
+  .spine-left { background: #000; box-shadow: inset 0 0 0 1.5px #fff; }
+  .spine-right { background: #fff; color: #000; }
+
+  .art { display: grid; grid-template-columns: 2.1fr 1fr; grid-template-rows: 1fr 1fr; gap: calc(20 * var(--u)); }
+  .stage { grid-row: 1 / 3; aspect-ratio: 16 / 9; }
+  .started #screen { inset: 0; margin: auto; width: auto; height: auto; aspect-ratio: var(--shape); max-width: 100%; max-height: 100%; }
+  .title { position: absolute; inset: auto 0 0 0; padding: calc(140 * var(--u)) 0 calc(20 * var(--u)) calc(46 * var(--u));
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.85) 75%, #000); }
+  .title h1 { font-size: calc(104 * var(--u)); letter-spacing: -0.03em; }
+  .title p { font-size: calc(31 * var(--u)); line-height: 1.3; letter-spacing: 0.15em; padding-left: 0.1em; }
+  .started .title { opacity: 0; }
+  .controls { right: calc(34 * var(--u)); bottom: calc(24 * var(--u)); flex-direction: row-reverse; }
+
+  .timing { padding: 32px var(--edge) 0; }
+  .captions, .question, .small, .stamp { color: var(--quiet); }
+
+  .facts { display: grid; grid-template-columns: 1fr 1.25fr 1.05fr; gap: 24px calc(38 * var(--u)); padding: 40px var(--edge) 0; }
+  .question { font-size: 24px; }
+  .short-answer { display: none; }
+  .long-answer, .now-word { font-weight: 800; font-size: clamp(26px, 2.65cqw, 34px); line-height: 1.32; }
+  .answer button { margin: 18px 16px 8px 0; }
+  .stamp { font-size: 16px; white-space: nowrap; }
+  .now { border-left: 1.5px solid #6e6e6e; padding-left: calc(30 * var(--u)); }
+  .steps { margin-top: 18px; }
+
+  .clips { flex-wrap: wrap; justify-content: center; padding: 44px var(--edge) 0; }
+  .clips img { display: none; }
+  footer { margin: 40px var(--edge) 0; padding: 32px 0 56px; border-top: 1.5px solid #6e6e6e; }
+
+  @media (max-width: 980px) {
+    .art { display: flex; flex-wrap: wrap; gap: 10px; }
+    .stage { flex: 0 0 100%; aspect-ratio: 4 / 3.3; }
+    .still { flex: 1 1 0; width: 0; height: 140px; min-height: 0; }
+    .title { padding: 90px 0 16px 14px; }
+    .title h1 { font-size: 58px; }
+    .title p { font-size: 18px; letter-spacing: 0.08em; }
+    .controls { right: 14px; bottom: 18px; flex-direction: column-reverse; }
+    .timing { padding-top: 22px; }
+    .facts { display: flex; flex-direction: column; gap: 10px; padding-top: 28px; }
+    .question { font-size: 18px; }
+    .long-answer, .now-word { font-size: 28px; }
+    .now { order: -1; border: 0; padding: 0 0 22px; }
+    .clips { flex-wrap: nowrap; justify-content: flex-start; padding-top: 32px; }
+    .clips button { border-color: #6e6e6e; }
+    footer { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  }
+}
