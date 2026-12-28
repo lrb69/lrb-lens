@@ -58,11 +58,20 @@ It was trained on 1,179 frame pairs that I labelled by hand, from 7 clips.
 |---|---|---|---|
 | Training clips, each hidden in turn | 1,179 | 90.1% | **94.7%** |
 | New scenes from a show it had trained on | 223 | **94.6%** | 91.9% |
-| A show it had never seen (earlier version) | not noted | 79.2% | **79.6%** |
+| A show it had never seen, one fight clip* | 162 | 90.7% | **93.2%** |
 
 "Rules" is a hand-written baseline, and it beat Koma on the new scenes. Always giving the most common
 answer scores 61.0% there. After that test I added a check for completely frozen shots, which raises
 Koma to 96.0% on the same scenes. I report 91.9% because I made the check after seeing the mistakes.
+
+\* An AI labelled this clip, not me: Claude, with the frames shuffled, before Koma was run. On another clip that
+I had already labelled, we agreed on 114 of 116 pairs. Koma's lead over the rules here is only 4 pairs. Always giving
+the most common answer scores 60.5%. Its labels are the
+`new_fight.mp4` rows in `data/labels.csv`, and Koma is never trained on them.
+
+**Where it goes wrong:** 10 of its 11 mistakes on that clip came from one situation, a character standing still while
+fire and smoke burn behind him. Koma counted the moving background as a new drawing. It got 2 of those 12 pairs
+right, and 145 of the 145 ordinary ones.
 
 My first network, trained only on generated stick figures, scored 65.7% on two held-out clips.
 
@@ -139,8 +148,9 @@ in one office share it.
 
 - **A hold does not mean that nothing moves.** Koma counts new drawings, so a fast camera move over one
   painting counts as a hold. In one clip that lasts 18 frames.
-- Koma learned from few clips, labelled by one person, and this version has not been tested on a
+- Koma learned from few clips, labelled by one person. This version has been tested on only one clip from a
   completely new show.
+- Fire, smoke or other effects moving behind a still character often count as new drawings by mistake.
 - It misses some new drawings in dark, fast fights and during quick camera moves.
 - It measures change and does not recognise objects or characters.
 - Shot cuts are found by hand-tuned rules. They found about 92% of 900 test cuts that I made by joining clips.
@@ -170,7 +180,7 @@ lrb-lens/
 ├── training/       label clips, train Koma and score it
 ├── tests/          tests for the checker, the agent and the tools
 ├── models/         the trained model
-├── data/           my hand-made labels
+├── data/           my hand-made labels, and the AI ones for new_fight.mp4
 ├── docs/           the pictures on this page
 └── archive/        my first attempt, which scored 65.7%
 ```
@@ -212,7 +222,7 @@ GEMINI_API_KEY=your-key-here
 | `python -m tests.try_tools clip_a.mp4 clip_b.mp4` | Try the MCP tools |
 | `python -m tests.ask_questions` | Test the agent. The questions are about my clips, so change them for yours |
 | `python -m training.label clips/my_clip.mp4` | Label a clip by hand |
-| `python -m training.train` | Train Koma again on every labelled clip |
+| `python -m training.train` | Train Koma again on every labelled clip except the test clips |
 | `python -m training.score clips/my_clip.mp4` | Score Koma on a labelled clip |
 
 ## Related work
@@ -231,4 +241,4 @@ by Gege Akutami) and *Sword of the Stranger* (directed by Masahiro Ando, made by
 to its creators.
 
 Built with AI assistance. I labelled the data, trained Koma, made the design decisions, and tested the site on
-real phones.
+real phones. The labels for the unseen show are the one exception, as noted above.

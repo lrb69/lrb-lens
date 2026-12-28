@@ -19,6 +19,7 @@ let boxes = [];         // one box in the strip for each drawing
 let pictures = [];      // the cover and the two small pictures
 let started = false;    // false while the cover is still up
 let wanted = null;      // the frame to jump to once the video finishes its last jump
+let starting = 0;       // when Play was pressed, until the video really moves
 let manga = true;       // dots, or the original colours
 
 // Problems are shown in words, even where the button is only an icon
@@ -119,11 +120,14 @@ function step(by) {
 }
 
 function togglePlay() {
+  // Some browsers take a moment to start. A second press in that moment would only cancel the first
+  if (starting && performance.now() - starting < 1500) return;
   if (!video.paused) return video.pause();
   jump();
-  if (!started || video.ended) video.currentTime = 0;
+  if ((!started && video.currentTime > 0) || video.ended) video.currentTime = 0;
   started = true;
-  video.play().catch(() => {});   // stopped before it began, so the button still says Play
+  starting = performance.now();
+  video.play().catch(() => { starting = 0; showPlayButton(); });   // it couldn't start, so the button says Play
 }
 
 function showPlayButton() {
@@ -368,7 +372,8 @@ find("ink-switch").onclick = (event) => {
   event.target.textContent = manga ? "Show the original colours" : "Show it as manga";
   redraw();
 };
-video.onplay = video.onpause = video.onended = showPlayButton;
+video.onplay = showPlayButton;
+video.onplaying = video.onpause = video.onended = () => { starting = 0; showPlayButton(); };
 video.onseeked = () => { showPlayButton(); if (started) redraw(); jump(); };
 video.onerror = () => sayProblem("This browser can't play the video");
 const resized = new ResizeObserver(() => requestAnimationFrame(redraw));

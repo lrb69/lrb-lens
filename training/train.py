@@ -1,7 +1,7 @@
 """Train the network on your labelled clips:  python -m training.train
 
 It first hides one clip at a time, trains on the rest and tests on the hidden clip.
-Then it trains on every labelled clip and saves models/timing_model.pt.
+Then it trains on every labelled clip, except the test clips, and saves models/timing_model.pt.
 """
 import sys
 from pathlib import Path
@@ -15,11 +15,17 @@ from lens.measure import measure
 from lens.network import MODEL_FILE, predict, train_on, windows
 from lens.video import read_frames
 
+# Koma never learns from these, so they can show how well it does on clips it hasn't seen
+TEST_CLIPS = ("new_fight.mp4", "test_calm.mp4", "test_demonslayer.mp4", "test_fight.mp4")
+
 
 def load_clips():
     labels = load_labels()
     clips = []
     for name in sorted({clip for clip, _ in labels}):
+        if name in TEST_CLIPS:
+            print(f"Skipping {name}: kept for testing")
+            continue
         path = Path("clips") / name
         mine = {i: v == "new" for (c, i), v in labels.items() if c == name and v in ("new", "held")}
         if not path.exists() or not mine:
