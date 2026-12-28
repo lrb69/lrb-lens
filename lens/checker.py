@@ -5,6 +5,7 @@ This is ordinary code, not another AI. The agent sends its answer with a list of
   2. every number in the answer, so nothing can be said without being on the list
   3. every clip it names, so it can't answer about a clip that doesn't exist
 """
+import math
 import re
 
 from lens import scenes, tools
@@ -62,6 +63,7 @@ CLAIM_FORM = {
     "required": ["answer", "claims"],
 }
 
+MOST_CLAIMS = 60  # far more than an answer needs
 SMALL = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
          "seventeen eighteen nineteen").split()
 TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -109,6 +111,25 @@ def with_digits(text):
 
 class Wrong(Exception):
     """A claim that does not match the measurements."""
+
+
+def tidy(claims):
+    """The claims with every value in the right form. Gemini sometimes sends "65" instead of 65. Anything that can't
+    be used is left out, so the claim fails the check instead of stopping the answer."""
+    neat = []
+    for claim in claims if isinstance(claims, list) else []:
+        if not isinstance(claim, dict):
+            continue
+        kept = {key: claim[key] for key in ("clip", "kind", "timing", "who") if isinstance(claim.get(key), str)}
+        for key in ("shot", "start_frame", "end_frame", "rank", "value"):
+            try:
+                number = float(claim[key])
+            except (KeyError, TypeError, ValueError, OverflowError):
+                continue
+            if math.isfinite(number) and not isinstance(claim[key], bool):
+                kept[key] = int(number) if number.is_integer() else number
+        neat.append(kept)
+    return neat[:MOST_CLAIMS]
 
 
 def close(said, true):
@@ -336,6 +357,7 @@ def check_ranges(answer, clips):
 
 def check(answer, claims, question=""):
     """Everything wrong with an answer, as sentences the agent can act on. An empty list means it passed."""
+    claims = tidy(claims)
     problems, explained, clips = [], {24}, []
     own = {}  # the numbers that belong to each person
     lengths = set()  # how many frames things last, which is not the same as a frame's number

@@ -103,6 +103,7 @@ RIGHT = [
      [c("punch", "screen_percent", who="Aki", value=50, start_frame=0, end_frame=35)]),
     ("a clip as long as someone else's screen time", "Cal has all 48 of 48 frames. Aki has 24 of 48 frames.",
      [c("punch", "screen_frames", who="Cal", value=48), c("punch", "screen_frames", who="Aki", value=24)]),
+    ("a number sent as text", "Aki is on screen for 24 of 48 frames.", [c("punch", "screen_frames", who="Aki", value="24")]),
     ("no notes on the clip", "I only know the timing of calm, so I can't say who is in it.", []),
 ]
 WRONG = [
@@ -122,6 +123,10 @@ WRONG = [
      [c("punch", "screen_percent", who="Aki", value=60, start_frame=0, end_frame=35)]),
     ("the clip's percent for only a part of it", "Aki has 50% of frames 0 to 30.",
      [c("punch", "screen_percent", who="Aki", value=50, start_frame=0, end_frame=30)]),
+    ("words where a number belongs", "Aki has 24 frames.", [c("punch", "screen_frames", who="Aki", value="many")]),
+    ("words where a frame belongs", "Aki is on screen.", [c("punch", "on_screen", who="Aki", start_frame="a", end_frame=[3])]),
+    ("a value that is not a number", "Aki has 24 frames.", [c("punch", "screen_frames", who="Aki", value=float("nan"))]),
+    ("a name that is not text", "Aki has 24 frames.", [c("punch", "screen_frames", who={"a": 1}, value=24)]),
     ("the wrong stretch", "Aki is there for 50%, from frame 5 to 11.", [c("punch", "screen_percent", who="Aki", value=50)]),
     ("the wrong end of one drawing", "That drawing stays from frame 26 to 29, on twos until frame 31.",
      [c("punch", "timing", start_frame=24, end_frame=31, timing="twos")], "What happens at frame 26 of punch?"),

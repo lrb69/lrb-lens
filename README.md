@@ -293,7 +293,7 @@ GEMINI_API_KEY=your-key-here
 |---|---|
 | `python ask.py` | Chat with the agent. Your questions, and any frames it looks at, are sent to Google |
 | `python analyze.py clips/my_clip.mp4` | Timing report for one clip, with no AI or internet |
-| `python -m tests.test_checker` | Try to fool the claim checker, 94 cases (no key needed) |
+| `python -m tests.test_checker` | Try to fool the claim checker, 99 cases (no key needed) |
 | `python -m tests.try_tools clip_a.mp4 clip_b.mp4` | Try the MCP tools |
 | `python -m tests.ask_questions` | Test the agent. The questions are about my clips, so change them for yours |
 | `python -m tests.one_or_team` | One agent against the team, about 20 minutes on the free limit |

@@ -27,6 +27,8 @@ MOST_TRIES = 6     # for one reply from Gemini, going back and forth between the
 LONGEST_TRY = 12   # seconds to wait for a reply before trying the other model
 REST = 60          # seconds to leave a busy model alone
 resting = {}       # when each busy model can be asked again. Everyone's questions share this
+LONGEST_ANSWER = 2000  # letters. A normal answer has about 200
+MOST_WRITING = 8000    # the most Gemini may write in one reply, in tokens, which are pieces of words
 MOST_ROUNDS = 8  # stops the agent from using tools forever
 MOST_REWRITES = 2  # chances to fix an answer that fails the claim checker
 
@@ -217,7 +219,7 @@ class Agent:
         self.replies = 0  # how many times Gemini has answered, which is what uses up the free limit
         self.model = None  # which model wrote the tool requests in the history
         self.tries = []   # how long each try took and how it ended, so slow answers can be explained
-        self.on_reply = lambda: None  # the website uses this to count them for everyone
+        self.on_reply = lambda: None  # the website uses this to count them for everyone, and the ones that took too long
 
     async def __aenter__(self):
         await self.server.__aenter__()
@@ -296,9 +298,13 @@ class Agent:
             text, claims = "".join(p.text for p in reply.parts if p.text and not p.thought), []
         if not text.strip():
             raise AgentProblem("Gemini sent back an empty answer. Try asking in another way.")
-        claims = [claim for claim in claims if isinstance(claim, dict)]
-        aloud = thinking_aloud(text)
-        problems = checker.check(text, claims, question) + ([aloud] if aloud else [])
+        claims, aloud = checker.tidy(claims), None
+        too_long = len(text) > LONGEST_ANSWER  # not worth checking, and checking a huge one would be slow
+        if too_long:
+            text, problems = text[:LONGEST_ANSWER], ["The answer is far too long. Answer in 1 to 3 short sentences."]
+        else:
+            aloud = thinking_aloud(text)
+            problems = checker.check(text, claims, question) + ([aloud] if aloud else [])
         answer.text, answer.claims, answer.problems = text.strip(), claims, problems
         answer.drafts.append({"text": answer.text, "claims": claims, "problems": problems})
         finished = not problems or len(answer.drafts) > MOST_REWRITES
@@ -306,7 +312,7 @@ class Agent:
             "result": "Not shown yet. Fix these problems and send final_answer again.", "problems": problems}
         back = [types.Part(function_response=types.FunctionResponse(
             id=call.id, name=call.name, response=news)) for call in final]
-        if finished and aloud:  # never show this, even after the last try
+        if finished and (aloud or too_long):  # never show these, even after the last try
             raise AgentProblem("I lost my train of thought there. Try asking again.")
         if finished:
             self.unsent = back
@@ -338,7 +344,7 @@ class Agent:
         # sometimes writes its plan instead of an answer
         choice = types.FunctionCallingConfig(mode="ANY") if may_use_tools else types.FunctionCallingConfig(
             mode="ANY", allowed_function_names=["final_answer"])
-        config = types.GenerateContentConfig(**self.settings, tool_config=types.ToolConfig(
+        config = types.GenerateContentConfig(**self.settings, max_output_tokens=MOST_WRITING, tool_config=types.ToolConfig(
             function_calling_config=choice))
         model, last_error = pick_model(), None
         for attempt in range(1, MOST_TRIES + 1):
@@ -349,6 +355,8 @@ class Agent:
                     model=model, contents=history, config=config), LONGEST_TRY)
             except (errors.APIError, TimeoutError) as error:
                 code = getattr(error, "code", None)
+                if not code:  # we stopped waiting, but Google may still count it
+                    self.on_reply()
                 self.tries.append(f"{model} {f'refused with error {code}' if code else 'was too slow'} "
                                   f"after {time.monotonic() - started:.1f}s")
                 if code and code != 429 and code < 500:

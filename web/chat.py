@@ -274,13 +274,16 @@ def find_jumps(reply, clip):
             places.append((home, number, f"frame {number}"))
     if not places:  # no frame in the text, so go to the start of each shot it talks about
         for claim in claims:
-            if claim.get("who") and claim.get("kind") != "off_screen":  # where they first come on screen
-                frames = scenes.load(clip_of(claim))[2]
-                part = scenes.stretches(frames, scenes.find_person(frames, claim["who"]), 0, len(frames) - 1)[0]
-                places.append((clip_of(claim), part[0], f"{claim['who']}, frame {part[0]}"))
-            elif claim.get("shot"):
-                shots = tools.shots_of(tools.load(clip_of(claim))[1])
-                places.append((clip_of(claim), shots[claim["shot"] - 1][0], f"shot {claim['shot']}"))
+            try:
+                if claim.get("who") and claim.get("kind") != "off_screen":  # where they first come on screen
+                    frames = scenes.load(clip_of(claim))[2]
+                    part = scenes.stretches(frames, scenes.find_person(frames, claim["who"]), 0, len(frames) - 1)[0]
+                    places.append((clip_of(claim), part[0], f"{claim['who']}, frame {part[0]}"))
+                elif claim.get("shot"):
+                    shots = tools.shots_of(tools.load(clip_of(claim))[1])
+                    places.append((clip_of(claim), shots[claim["shot"] - 1][0], f"shot {claim['shot']}"))
+            except (tools.Problem, IndexError, TypeError):
+                continue  # an answer shown with a warning can name a shot or a person that isn't there
     jumps = []
     for home, frame, words in dict.fromkeys(places):
         if 0 <= frame < tools.load(home)[1]["frames"]:
