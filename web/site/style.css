@@ -5,7 +5,7 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--paper); }
+html { background: var(--paper); -webkit-tap-highlight-color: transparent; }   /* no blue flash when a phone is tapped */
 body { margin: 0; color: var(--ink); font: var(--font); font-size: 17px; line-height: 1.42; }
 h1, h2, p { margin: 0; }
 canvas, video, img { display: block; }
@@ -13,7 +13,10 @@ canvas, video, img { display: block; }
 button, .links a {
   min-height: 48px; padding: 0 22px; border: var(--border) solid var(--ink); border-radius: var(--round);
   background: var(--button); color: var(--ink); font: inherit; cursor: pointer;
+  user-select: none; -webkit-user-select: none;
 }
+/* Darker while pressed. It must not change size, or a press near the edge would miss */
+button:active:not(:disabled), .links a:active { filter: brightness(0.82); }
 button:disabled { cursor: default; opacity: 0.6; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (hover: hover) {

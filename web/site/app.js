@@ -382,6 +382,8 @@ resized.observe(find("still-1"));
 
 // ---------- Start ----------
 
+document.addEventListener("touchstart", () => {}, { passive: true });   // iPhones only show a pressed button if a page listens for touches
+
 if (!drawScreen) document.documentElement.classList.add("no-manga");   // show the plain video instead
 // Phones have a mail app, but many computers don't, so there it opens a new Gmail message instead
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
