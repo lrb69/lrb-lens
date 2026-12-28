@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the scenes</title>
+<style>
+:root { --ink: #111; --paper: #fff; --red: #d4001f; --soft: #5b5b5b; --line: #cfcfcf; --back: #f1f1f1;
+  --c0: #d4001f; --c1: #1463c4; --c2: #7a4bb0; --c3: #8a6d00; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--back); color: var(--ink); font: 16px/1.4 system-ui, "Segoe UI", sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { min-height: 38px; padding: 6px 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; cursor: pointer; }
+button:hover { background: #ececec; }
+button[aria-pressed=true], button[aria-current=true] { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: var(--paper); border-bottom: 3px solid var(--ink); }
+header h1 { font-size: 18px; margin: 0 12px 0 0; }
+#state { margin-left: auto; color: var(--soft); }
+#state.bad { color: var(--red); font-weight: 700; }
+#shots { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; padding: 12px 16px; align-items: start; }
+#warning { margin: 12px 16px 0; padding: 10px 14px; background: #fff3c4; border: 2px solid var(--ink); border-radius: 4px; }
+[hidden] { display: none !important; }
+#big { display: block; width: 100%; height: min(44vh, 560px); object-fit: contain; background: #000; }
+#where { margin: 8px 0; font-weight: 600; }
+#strip { display: flex; flex-wrap: wrap; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.one { width: 104px; padding: 3px; background: var(--paper); border: 2px solid var(--line); border-radius: 4px; cursor: pointer; }
+.one img { display: block; width: 100%; height: 56px; object-fit: cover; background: #000; pointer-events: none; }
+.one b { display: block; font-size: 12px; font-weight: 600; text-align: center; }
+.one i { display: block; height: 6px; margin-top: 2px; border-radius: 2px; background: #e6e6e6; }
+.one.on { border-color: var(--ink); background: #ffe45c; }
+.person { background: var(--paper); border: 2px solid var(--ink); border-left: 10px solid var(--mine); border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; }
+.person h2 { font-size: 17px; margin: 0; }
+.person h2 span { font-weight: 400; color: var(--soft); font-size: 14px; }
+.ways { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; margin: 8px 0; }
+.ways button { min-height: 34px; padding: 3px 4px; font-size: 14px; white-space: nowrap; }
+.ways button.some { background: repeating-linear-gradient(45deg, #ddd 0 6px, #fff 6px 12px); }
+.person label { display: grid; grid-template-columns: 84px 1fr; align-items: center; margin-top: 6px; font-size: 14px; }
+.person input { width: 100%; min-height: 34px; padding: 4px 8px; border: 1px solid var(--soft); border-radius: 4px; background: #fff; }
+.person input:disabled { background: #eee; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+#right { width: 100%; min-height: 50px; font-weight: 700; background: var(--red); border-color: var(--ink); color: #fff; }
+#right:hover { background: #a80019; }
+details { margin: 12px 0; } summary { cursor: pointer; }
+#totals { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; }
+#totals li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 4px 0; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>Check the scenes</h1><nav id="clips" style="display:flex;flex-wrap:wrap;gap:8px"></nav><span id="state" role="status"></span></header>
+<div id="shots"></div>
+<p id="warning" hidden></p>
+<main>
+  <section>
+    <img id="big" alt="The chosen drawing">
+    <p id="where"></p>
+    <div class="tools"><button id="all">Choose the whole shot</button><button id="play">Play the shot</button></div>
+    <div id="strip" aria-label="Drawings in this shot"></div>
+    <details><summary>How to use this page</summary>
+      <p>Click a drawing to choose it. Drag, or hold Shift and click, to choose several. Whatever you change on the right happens to every drawing you have chosen.</p>
+      <p>The coloured lines under each drawing show who is in it. Left and right arrows move along. A chooses the whole shot. Enter says the shot is right.</p></details>
+  </section>
+  <aside>
+    <div id="people"></div>
+    <button id="right">This shot is right, next</button>
+    <ul id="totals"></ul>
+  </aside>
+</main>
+<script>
+const find = id => document.getElementById(id);
+const make = (tag, text = "", more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more);
+const WAYS = ["clearly", "from behind", "only a part"], HIDDEN = "not visible";
+let clips = [], clip, number = 0, chosen = new Set([0]), anchor = 0, at = 0, playing = 0, dragging = false;
+const shot = () => clip.shots[number];
+const picture = (size, frame) => `/picture/${clip.id}/${size}/${frame}.jpg`;
+const colour = name => `var(--c${Math.min(clip.names.indexOf(name), 3)})`;
+const sure = name => !["someone else", "unsure"].includes(name);
+
+// ---------- Saving ----------
+let waiting = 0, line = Promise.resolve(), unsaved = 0;
+function save(now) {
+  const which = clip, n = number;
+  clearTimeout(waiting);
+  const send = () => { waiting = 0; line = line.then(() => post(which, n)); return line; };
+  unsaved++; tell("Saving…");
+  if (now) return send();
+  waiting = setTimeout(send, 400);
+  pending = send;
+}
+let pending = null;
+const flush = () => { if (waiting) { clearTimeout(waiting); pending(); } };
+async function post(which, n) {
+  const had = unsaved;
+  try {
+    const answer = await fetch(`/save/${which.id}`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ shot: n + 1, checked: which.shots[n].checked, drawings: which.shots[n].drawings }) });
+    if (!answer.ok) throw 0;
+    unsaved -= had; if (unsaved <= 0) { unsaved = 0; tell("Everything is saved"); }
+  } catch { tell("Not saved! Is the terminal still running? Change something to try again.", true); }
+}
+function tell(words, bad = false) { find("state").textContent = words; find("state").className = bad ? "bad" : ""; }
+addEventListener("beforeunload", event => { if (unsaved) event.preventDefault(); });
+
+// ---------- Changing answers ----------
+const inShot = () => [...chosen].map(i => shot().drawings[i]);
+const entry = (drawing, name) => drawing.people.find(p => p.who === name);
+function change(name, edit) {
+  for (const drawing of inShot()) edit(drawing, entry(drawing, name));
+  save(); showPeople(); showLines(); showTotals();
+}
+function setSeen(name, way) {
+  // Someone who is added takes over the action from the nearest drawing in the shot that has them
+  const near = i => shot().drawings.map((d, k) => [Math.abs(k - i), entry(d, name)]).filter(x => x[1]).sort((a, b) => a[0] - b[0])[0]?.[1];
+  const copy = new Map([...chosen].map(i => [shot().drawings[i], near(i)?.doing || ""]));
+  change(name, (drawing, person) => {
+    if (!way) drawing.people = drawing.people.filter(p => p !== person);
+    else if (person) { person.seen = way; if (way !== "clearly") person.expression = HIDDEN; }
+    else drawing.people.push({ who: name, seen: way, doing: copy.get(drawing), expression: HIDDEN });
+  });
+}
+
+// ---------- Drawing the page ----------
+function showClips() {
+  find("clips").replaceChildren(...clips.map(c => {
+    const left = c.shots.filter(s => !s.checked).length;
+    const b = make("button", left ? `${c.title} (${left} left)` : `${c.title} ✓`);
+    b.setAttribute("aria-current", c === clip); b.onclick = () => open(c); return b;
+  }));
+  find("shots").replaceChildren(...clip.shots.map((s, i) => {
+    const b = make("button", `Shot ${i + 1}${s.checked ? " ✓" : s.unclear.length ? " – look closely" : ""}`);
+    b.setAttribute("aria-current", i === number); b.onclick = () => open(clip, i); return b;
+  }));
+  const unclear = shot().unclear;
+  find("warning").hidden = !unclear.length || shot().checked;
+  find("warning").textContent = unclear.length ? `Look closely. Gemini never saw ${unclear.join(" or ")} clearly in this shot, so it may have guessed. Compare the clothes, hands and skin with other shots.` : "";
+}
+function showStrip() {
+  find("strip").replaceChildren(...shot().drawings.map((d, i) => {
+    const box = make("div", "", { className: "one" }); box.dataset.i = i;
+    box.append(make("img", "", { src: picture("small", d.start_frame), alt: "", draggable: false }), make("b", d.start_frame === d.end_frame ? d.start_frame : `${d.start_frame}-${d.end_frame}`));
+    return box;
+  }));
+  showLines(); showChosen();
+}
+function showLines() {
+  const names = clip.names.filter(n => sure(n) || shot().drawings.some(d => entry(d, n)));
+  [...find("strip").children].forEach((box, i) => {
+    box.querySelectorAll("i").forEach(x => x.remove());
+    for (const name of names) {
+      const bar = make("i"), person = entry(shot().drawings[i], name);
+      if (person) { bar.style.background = colour(name); bar.style.opacity = person.seen === "clearly" ? 1 : .55; }
+      box.append(bar);
+    }
+  });
+}
+function showChosen() {
+  [...find("strip").children].forEach((box, i) => box.classList.toggle("on", chosen.has(i)));
+  const d = shot().drawings[at], some = inShot().sort((a, b) => a.start_frame - b.start_frame);
+  find("big").src = picture("big", d.start_frame);
+  find("where").textContent = some.length === 1 ? `Frame ${d.start_frame}${d.end_frame > d.start_frame ? ` to ${d.end_frame}` : ""}, 1 drawing chosen`
+    : `${some.length} drawings chosen, showing frame ${d.start_frame}`;
+  showPeople();
+}
+function showPeople() {
+  const some = inShot(), inUse = name => shot().drawings.some(d => entry(d, name));
+  const cards = clip.names.map(name => {
+    const here = some.map(d => entry(d, name)), there = here.filter(Boolean);
+    const card = make("div", "", { className: "person" }); card.style.setProperty("--mine", colour(name));
+    const title = make("h2", name + " "); title.append(make("span", !there.length ? "not here" : there.length < some.length ? `in ${there.length} of ${some.length}` : "")); card.append(title);
+    const ways = make("div", "", { className: "ways" });
+    for (const [way, words] of [["", "Not here"], ["clearly", "Clearly"], ["from behind", "From behind"], ["only a part", "Only a part"]]) {
+      const count = here.filter(p => (p?.seen || "") === way).length, b = make("button", words);
+      b.setAttribute("aria-pressed", count === some.length); b.classList.toggle("some", count > 0 && count < some.length);
+      b.onclick = () => setSeen(name, way); ways.append(b);
+    }
+    card.append(ways);
+    if (there.length) for (const [key, words, hint] of [["doing", "Doing", "what they do, in a few words"], ["expression", "Expression", "neutral, angry, smiling…"]]) {
+      const can = key === "doing" ? there : there.filter(p => p.seen === "clearly");
+      const said = [...new Set(can.map(p => p[key]))], box = make("input", "", { maxLength: 80, value: said.length === 1 ? said[0] : "", placeholder: said.length > 1 ? `${said.length} different answers. Type to replace them all` : hint, disabled: !can.length });
+      if (!can.length) box.placeholder = "the face isn't clear";
+      box.onchange = () => { const words = box.value.trim(); if (words || said.length === 1) change(name, (d, p) => { if (p && (key === "doing" || p.seen === "clearly")) p[key] = words || (key === "doing" ? "" : HIDDEN); }); };
+      const label = make("label", words); label.append(box); card.append(label);
+    }
+    return [name, card];
+  });
+  const rare = cards.filter(([name]) => !sure(name) && !inUse(name)).map(x => x[1]);
+  const kept = find("people").querySelector("details")?.open;
+  find("people").replaceChildren(...cards.filter(([name]) => sure(name) || inUse(name)).map(x => x[1]));
+  if (rare.length) { const more = make("details", "", { open: kept }); more.append(make("summary", "Add someone else")); more.append(...rare); find("people").append(more); }
+}
+function showTotals() {
+  find("totals").replaceChildren(make("li", `Screen time in ${clip.title}`), ...clip.names.map(name => {
+    let n = 0; for (const s of clip.shots) for (const d of s.drawings) if (entry(d, name)) n += d.end_frame - d.start_frame + 1;
+    const li = make("li", name); li.append(make("b", `${n} of ${clip.frames} frames, ${Math.round(100 * n / clip.frames)}%`)); return n || sure(name) ? li : "";
+  }));
+}
+
+// ---------- Moving around ----------
+function open(which, n) {
+  flush(); stop();
+  clip = which; number = n ?? Math.max(0, best(which)); chosen = new Set([0]); at = anchor = 0;
+  find("right").textContent = "This shot is right, next"; showClips(); showStrip(); showTotals();
+}
+const best = c => { const risky = c.shots.findIndex(s => !s.checked && s.unclear.length); return risky >= 0 ? risky : c.shots.findIndex(s => !s.checked); };
+function choose(i, add) {
+  at = i;
+  if (add) { chosen = new Set(); for (let k = Math.min(anchor, i); k <= Math.max(anchor, i); k++) chosen.add(k); }
+  else { chosen = new Set([i]); anchor = i; }
+  showChosen();
+}
+function right() {
+  document.activeElement?.blur(); shot().checked = true; save(true);
+  const next = best(clip) >= 0 ? clip : clips.find(c => best(c) >= 0);
+  if (next) return open(next);
+  showClips(); find("right").textContent = "All 5 clips are checked. Well done!".replace("5", clips.length);
+}
+function stop() { clearInterval(playing); playing = 0; find("play").textContent = "Play the shot"; }
+find("play").onclick = () => {
+  if (playing) { stop(); return showChosen(); }
+  const s = shot(), first = s.drawings[0].start_frame, last = s.drawings.at(-1).end_frame, began = performance.now();
+  find("play").textContent = "Stop";
+  playing = setInterval(() => {
+    const f = first + Math.floor((performance.now() - began) / 83);   // half speed, so it's easier to follow
+    if (f > last) { stop(); return showChosen(); }
+    find("big").src = picture("big", s.drawings.findLast(d => d.start_frame <= f).start_frame);
+  }, 42);
+};
+find("all").onclick = () => { chosen = new Set(shot().drawings.keys()); showChosen(); };
+find("right").onclick = right;
+const boxAt = event => { const box = document.elementFromPoint(event.clientX, event.clientY)?.closest(".one"); return box ? +box.dataset.i : -1; };
+find("strip").onpointerdown = event => { const i = boxAt(event); if (i < 0) return; document.activeElement?.blur(); stop(); dragging = true; choose(i, event.shiftKey); };
+addEventListener("pointermove", event => { if (!dragging) return; const i = boxAt(event); if (i >= 0 && i !== at) choose(i, true); });
+addEventListener("pointerup", () => { dragging = false; }); addEventListener("pointercancel", () => { dragging = false; });
+addEventListener("keydown", event => {
+  if (event.target.matches("input")) { if (event.key === "Enter") event.target.blur(); return; }
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (step) { event.preventDefault(); stop(); choose(Math.min(Math.max(at + step, 0), shot().drawings.length - 1), event.shiftKey); }
+  else if (event.key === "a") find("all").click();
+  else if (event.key === "Enter" && !event.target.matches("button, summary")) right();
+});
+
+fetch("/clips").then(r => r.json()).then(all => {
+  clips = all; const first = clips.find(c => best(c) >= 0) || clips[0];
+  open(first); tell("Everything is saved");
+}).catch(() => tell("The page could not start. Look at the terminal.", true));
+</script>
+</body>
+</html>

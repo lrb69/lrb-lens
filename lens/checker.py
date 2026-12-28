@@ -1,13 +1,13 @@
-"""The claim checker: compares what the agent says with what Koma measured.
+"""The claim checker: compares what the agent says with what Koma measured and who is on screen.
 
 This is ordinary code, not another AI. The agent sends its answer with a list of claims, and we check
-  1. every claim on the list against the measurements
+  1. every claim on the list against the measurements and the checked notes on who is on screen
   2. every number in the answer, so nothing can be said without being on the list
   3. every clip it names, so it can't answer about a clip that doesn't exist
 """
 import re
 
-from lens import tools
+from lens import scenes, tools
 
 # What the agent can claim. Each claim is about a whole clip, one shot, or a range of frames.
 KINDS = {
@@ -22,7 +22,14 @@ KINDS = {
     "seconds": "value is the length in seconds",
     "frames": "value is the number of frames, or the number of frames on this timing if you give one",
     "shots": "value is how many shots the clip has",
+    "screen_frames": "value is how many frames who is on screen",
+    "screen_percent": "value is the percent of the frames who is on screen",
+    "screen_seconds": "value is how many seconds who is on screen",
+    "on_screen": "who is on screen in all of these frames",
+    "off_screen": "who is in none of these frames",
+    "appears": "who comes on screen at start_frame",
 }
+SCREEN = ("screen_frames", "screen_percent", "screen_seconds", "on_screen", "off_screen", "appears")  # these need who
 NEEDS_TIMING = ("timing", "mostly", "changes", "longest", "sections", "percent")
 NEEDS_VALUE = ("sections", "percent", "drawings", "drawings_per_second", "seconds", "frames", "shots")
 
@@ -44,6 +51,8 @@ CLAIM_FORM = {
                     "end_frame": {"type": "integer", "description": "Last frame, if it is about certain frames."},
                     "timing": {"type": "string", "enum": tools.TIMINGS},
                     "value": {"type": "number"},
+                    "who": {"type": "string", "description": "The character, for claims about who is on screen. "
+                            "Leave out start_frame and end_frame if the number is about the whole clip or shot."},
                     "rank": {"type": "integer", "description": "Only for longest: 2 is the second longest, and so on."},
                 },
                 "required": ["clip", "kind"],
@@ -127,6 +136,8 @@ def check_claim(claim):
     edge = kind if kind in ("start_frame", "end_frame") and value is not None else None
     if edge:  # Gemini sometimes lists where something starts or ends as a fact of its own
         kind = "frames"
+    if claim.get("who") and f"screen_{kind}" in SCREEN and not timing:  # "frames" with a name means screen time
+        kind = f"screen_{kind}"
     if kind not in KINDS:
         raise Wrong(f"'{kind}' is not a kind of claim.")
     # A claim that only says where, such as "frames 0 to 249", is fine: we check that the place exists
@@ -159,13 +170,26 @@ def check_claim(claim):
                         f"{'starts' if edge == 'start_frame' else 'ends'}.")
     start, end = claim.get("start_frame"), claim.get("end_frame")
     explained = {n for n in (number, start, end, value) if n is not None}
-    if kind not in ("changes", "longest") and start is not None:
+    wider = first_frame, last_frame, where  # the whole clip or shot, even if the claim gives certain frames
+    if kind not in ("changes", "longest", "appears") and start is not None:
         end = last_frame if end is None else end
         if not 0 <= start <= end <= last:
             raise Wrong(f"{path.name} has frames 0 to {last}, so {start}-{end} is not possible.")
         if number and not first_frame <= start <= end <= last_frame:
             raise Wrong(f"Shot {number} of {path.name} is frames {first_frame}-{last_frame}, not {start}-{end}.")
         first_frame, last_frame, where = start, end, f"frames {start}-{end} of {path.name}"
+
+    if kind in SCREEN:
+        try:
+            numbers, length = check_screen(claim, kind, first_frame, last_frame, where, explained)
+        except Wrong:
+            if not from_first_to_last(claim, kind, wider):
+                raise
+            numbers, length = check_screen(claim, kind, *wider, explained)
+        if from_first_to_last(claim, kind, wider):  # then the screen time of the whole clip or shot is fine too
+            more = check_screen({**claim, "value": None}, "wider", *wider, explained)
+            numbers, length = numbers | more[0], length | more[1]
+        return numbers, length
 
     summary, sections = tools.describe(report, first_frame, last_frame)
     share = summary["percent_of_frames"].get(timing, 0)
@@ -219,6 +243,74 @@ def check_claim(claim):
     return explained, length
 
 
+def from_first_to_last(claim, kind, wider):
+    """"Maki is there for 65 of 117 frames, from frame 11 to 106." Gemini lists 11 and 106 as the frames of the claim,
+    but the 65 of 117 is about the whole clip. True if someone's first and last frame are exactly the ones given."""
+    if not kind.startswith("screen_") or claim.get("start_frame") is None:
+        return False
+    try:
+        frames = scenes.load(str(claim["clip"]))[2]
+        parts = scenes.stretches(frames, scenes.find_person(frames, claim.get("who") or ""), *wider[:2])
+    except tools.Problem:
+        return False
+    return bool(parts) and (parts[0][0], parts[-1][1]) == (claim["start_frame"], claim.get("end_frame"))
+
+
+def check_screen(claim, kind, first_frame, last_frame, where, explained):
+    """The same for a claim about who is on screen."""
+    try:
+        _, report, frames = scenes.load(str(claim["clip"]))
+        who = scenes.find_person(frames, claim.get("who") or "")
+    except tools.Problem as problem:
+        raise Wrong(str(problem)) from problem
+    time = scenes.screen_time(report, frames, who, first_frame, last_frame)
+    count, total, parts = time["frames_on_screen"], time["out_of_frames"], time["on_screen"]
+    there = ", ".join(f"{a}-{b}" for a, b in parts) or "none"
+    value, start = claim.get("value"), claim.get("start_frame")
+
+    if kind.startswith("screen_"):
+        if value is None:
+            raise Wrong(f"A '{kind}' claim needs a value.")
+        true = {"screen_frames": count, "screen_percent": count / total * 100, "screen_seconds": time["seconds"]}[kind]
+        if value != true if kind == "screen_frames" else not close(value, true):
+            raise Wrong(f"{where}: {who} is on screen for {count} of {total} frames, which is {time['percent']}% "
+                        f"and {time['seconds']} seconds, not {value:g}.")
+    if kind == "on_screen" and count < total:
+        raise Wrong(f"{who} is not on screen in all of {where}, only in frames {there}.")
+    if kind == "off_screen" and count:
+        raise Wrong(f"{who} is on screen in {where}, in frames {there}.")
+    if kind == "appears" and start not in [a for a, _ in parts]:
+        raise Wrong(f"{who} does not come on screen at frame {start}. In {where} they are in frames {there}.")
+
+    # Everything else about this person's screen time in the same place is fine to mention too
+    explained |= {first_frame, last_frame, total, count, total - count, time["percent"], time["seconds"],
+                  round(count / total * 100, 1), round(total / report["fps"], 2)}
+    explained |= {frame for part in parts for frame in part}
+    if kind != "off_screen":
+        explained.add(len(parts))
+    return explained, {total, count, total - count, *(b - a + 1 for a, b in parts)}
+
+
+def check_names(answer, claims, own):
+    """Catch the right number given to the wrong person, such as Maki's 56% said about someone else.
+    Own has every number that each person's claims explain, such as the length of the clip."""
+    numbers = {}
+    for claim in claims:
+        if claim.get("who") and claim.get("value") is not None:
+            numbers.setdefault(str(claim["who"]), set()).add(float(claim["value"]))
+    problems = []
+    for sentence in re.split(r"(?<=[.!?;])\s+", answer):
+        named = [who for who in numbers if re.search(rf"\b{re.escape(who)}\b", sentence, re.I)]
+        if len(named) != 1:
+            continue  # with two names, the order of the words decides who is who, so leave it alone
+        others = set().union(*(n for who, n in numbers.items() if who != named[0]))
+        others -= numbers[named[0]] | {float(n) for n in own.get(named[0], ())}
+        for said in re.findall(r"(?<![\w.])(\d+(?:\.\d+)?)(?=%| percent| frames?\b| seconds?\b)", sentence):
+            if float(said) in others:
+                problems.append(f"The answer gives {said} to {named[0]}, but in your claims it belongs to someone else.")
+    return problems
+
+
 def check_ranges(answer, clips):
     """Catch 'frames 54-79 are on ones' in the text itself, even if the list says something else.
 
@@ -245,12 +337,14 @@ def check_ranges(answer, clips):
 def check(answer, claims, question=""):
     """Everything wrong with an answer, as sentences the agent can act on. An empty list means it passed."""
     problems, explained, clips = [], {24}, []
+    own = {}  # the numbers that belong to each person
     lengths = set()  # how many frames things last, which is not the same as a frame's number
     for claim in claims or []:
         try:
             numbers, length = check_claim(claim)
             explained |= numbers
             lengths |= length
+            own.setdefault(str(claim.get("who")), set()).update(numbers)
         except Wrong as wrong:
             problems.append(str(wrong))
             explained |= {claim[k] for k in ("shot", "start_frame", "end_frame", "value") if claim.get(k) is not None}
@@ -269,6 +363,7 @@ def check(answer, claims, question=""):
                 lengths.add(until - first + 1)
     answer = with_digits(answer)
     problems += [p for p in check_ranges(answer, clips) if p not in problems]
+    problems += check_names(answer, claims or [], own)
 
     # Naming a clip that doesn't exist is only fine when saying that it's missing
     real = {name.lower() for path in tools.clip_files() for name in (path.name, path.stem)}

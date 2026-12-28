@@ -24,13 +24,14 @@ SECONDS_TO_SEND = 15      # a question that arrives more slowly than this is dro
 @asynccontextmanager
 async def lifespan(app):
     app.state.saved_answers = read_saved_answers()
-    async with Lrb() as app.state.lrb:
+    async with Lrb(app.state.team) as app.state.lrb:
         yield
 
 
 # The automatic pages that describe the API are off, because visitors don't need them
 app = FastAPI(title="Lrb-Lens", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-app.state.no_limit = False  # only web/start.py can switch this on
+app.state.no_limit = False  # only web/start.py can switch these on
+app.state.team = False
 
 
 def address_of(request):

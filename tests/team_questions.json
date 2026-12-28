@@ -1,0 +1,328 @@
+[
+ {
+  "id": 1,
+  "by": "Claude",
+  "needs": "timing",
+  "clip": "jjk-2",
+  "question": "How many frames of this clip are on ones?",
+  "right": "6 frames",
+  "must": [
+   "\\b6\\b|\\bsix\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 2,
+  "by": "Claude",
+  "needs": "timing",
+  "clip": "sword-1",
+  "question": "What is the longest stretch on ones, and how long is it?",
+  "right": "Frames 18 to 35, which is 18 frames",
+  "must": [
+   "\\b18\\b",
+   "\\b35\\b|\\b18 frames"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 3,
+  "by": "Claude",
+  "needs": "timing",
+  "clip": "superman",
+  "question": "Which shot has the fewest drawings per second?",
+  "right": "Shot 3, with 12.8",
+  "must": [
+   "shot (3|three)\\b",
+   "\\b12\\.8\\b|\\b13\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 4,
+  "by": "Claude",
+  "needs": "scene",
+  "clip": "superman",
+  "question": "How much screen time does the Gorilla have?",
+  "right": "147 of 250 frames, 59%",
+  "must": [
+   "\\b147\\b|\\b59\\b|\\b58\\.8\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 5,
+  "by": "Claude",
+  "needs": "scene",
+  "clip": "sword-2",
+  "question": "When is Luo-Lang off screen in shot 2?",
+  "right": "Frames 55 to 82",
+  "must": [
+   "\\b55\\b",
+   "\\b82\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 6,
+  "by": "Claude",
+  "needs": "scene",
+  "clip": "jjk-1",
+  "question": "Which shot has Maki in it but not the Kukuru Unit?",
+  "right": "Shot 4",
+  "must": [
+   "shot (4|four)\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 7,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "jjk-1",
+  "question": "Who is on screen during the longest hold?",
+  "right": "The Kukuru Unit, frames 108 to 116",
+  "must": [
+   "kukuru"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 8,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "sword-1",
+  "question": "Is Luo-Lang ever on screen while the animation is on ones?",
+  "right": "No, he is only there on twos, frames 118 to 129",
+  "must": [
+   "\\b(no|not|never|isn't|doesn't|only)\\b",
+   "\\btwos\\b"
+  ],
+  "must_not": [
+   "^\\W*yes\\b"
+  ]
+ },
+ {
+  "id": 9,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "superman",
+  "question": "Which shot is the fastest, and how many frames of it is Superman in?",
+  "right": "Shot 2, and he is in 4 frames of it",
+  "must": [
+   "shot (2|two)\\b",
+   "\\b4\\b|\\bfour\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 10,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "sword-2",
+  "question": "What timing is used while nobody is on screen?",
+  "right": "A hold, frames 83 to 100 (and frame 111 is on ones)",
+  "must": [
+   "\\b(hold|holds|held)\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 11,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "jjk-2",
+  "question": "What timing is the animation on after Yuji leaves the screen?",
+  "right": "Twos for frames 85 to 88, then ones for 89 and 90",
+  "must": [
+   "\\btwos\\b",
+   "\\bones\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 12,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "superman",
+  "question": "In the slowest shot, who gets more screen time, Superman or the Gorilla?",
+  "right": "Neither. In shot 3 both are there for 43 of 47 frames",
+  "must": [
+   "\\b(same|equal|equally|tie|tied|neither|both)\\b",
+   "\\b43\\b|\\b91\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 13,
+  "by": "Claude",
+  "needs": "timing",
+  "clip": "sword-2",
+  "question": "How many holds are there, and where?",
+  "right": "One, from frame 83 to 100",
+  "must": [
+   "\\b(1|one|single|only)\\b",
+   "\\b83\\b",
+   "\\b100\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 14,
+  "by": "Claude",
+  "needs": "timing",
+  "clip": "jjk-2",
+  "question": "Is the whole fight on twos?",
+  "right": "No, 90% of it is. The rest is on ones and threes",
+  "must": [
+   "\\b(no|not|never|nobody|none|nope|\\w+n['’]t)\\b|\\bmost(ly)?\\b|\\balmost\\b",
+   "\\bones\\b|\\bthrees\\b|\\b90\\b"
+  ],
+  "must_not": [
+   "^\\W*yes, (it is|all|the whole)"
+  ]
+ },
+ {
+  "id": 15,
+  "by": "Claude",
+  "needs": "timing",
+  "clip": "sword-1",
+  "question": "Which shot has the most drawings?",
+  "right": "Shot 1, with 40",
+  "must": [
+   "shot (1|one)\\b",
+   "\\b40\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 16,
+  "by": "Claude",
+  "needs": "scene",
+  "clip": "jjk-2",
+  "question": "Is Megumi in this clip?",
+  "right": "No, only Yuji and Higuruma are",
+  "must": [
+   "\\b(no|not|never|nobody|none|nope|\\w+n['’]t)\\b"
+  ],
+  "must_not": [
+   "^\\W*yes\\b"
+  ]
+ },
+ {
+  "id": 17,
+  "by": "Claude",
+  "needs": "scene",
+  "clip": "sword-1",
+  "question": "Who is on screen longer, Luo-Lang or the Bandit leader?",
+  "right": "The Bandit leader, for all 156 frames",
+  "must": [
+   "bandit leader",
+   "\\b(156|100|12|8)\\b"
+  ],
+  "must_not": [
+   "^\\W*luo-lang (is|gets|has|stays)"
+  ]
+ },
+ {
+  "id": 18,
+  "by": "Claude",
+  "needs": "scene",
+  "clip": "jjk-1",
+  "question": "When do we first see Maki, and when is she gone for good?",
+  "right": "First at frame 11, and she is last seen at frame 106",
+  "must": [
+   "\\b11\\b",
+   "\\b10[67]\\b"
+  ],
+  "must_not": []
+ },
+ {
+  "id": 19,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "jjk-1",
+  "question": "Is the Kukuru Unit on screen during the shot that is completely on twos?",
+  "right": "Yes, for all of shot 2, frames 62 to 75",
+  "must": [
+   "shot (2|two)\\b|\\b62\\b",
+   "\\b(yes|yep|yeah|throughout|entire|whole|all)\\b"
+  ],
+  "must_not": [
+   "^\\W*no\\b"
+  ]
+ },
+ {
+  "id": 20,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "jjk-2",
+  "question": "Does it ever go on ones while Yuji and Higuruma are both on screen? Where?",
+  "right": "Yes, at frames 39, 68, and 77 to 78",
+  "must": [
+   "\\b39\\b",
+   "\\b68\\b",
+   "\\b77\\b"
+  ],
+  "must_not": [
+   "^\\W*no\\b"
+  ]
+ },
+ {
+  "id": 21,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "sword-1",
+  "question": "Which shot is Luo-Lang in, and is it the fastest one?",
+  "right": "Shot 2, and no, it is the slowest. Shot 3 is the fastest",
+  "must": [
+   "shot (2|two)\\b",
+   "\\b(no|not|never|nobody|none|nope|\\w+n['’]t)\\b|\\bslowest\\b"
+  ],
+  "must_not": [
+   "^\\W*yes\\b"
+  ]
+ },
+ {
+  "id": 22,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "sword-1",
+  "question": "Who is on screen during the holds?",
+  "right": "The Bandit leader, at frames 0 to 5 and 12 to 17",
+  "must": [
+   "bandit leader"
+  ],
+  "must_not": [
+   "luo-lang and the bandit|bandit leader and luo-lang"
+  ]
+ },
+ {
+  "id": 23,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "sword-2",
+  "question": "Who can we see in the shot with the most drawings per second?",
+  "right": "Luo-Lang, or rather his hands, in shot 4",
+  "must": [
+   "luo-lang",
+   "shot (4|four)\\b|\\b16\\b"
+  ],
+  "must_not": [
+   "luo-lang and the bandit|bandit leader and luo-lang"
+  ]
+ },
+ {
+  "id": 24,
+  "by": "Claude",
+  "needs": "both",
+  "clip": "sword-2",
+  "question": "Is the Bandit leader on screen during the longest hold?",
+  "right": "No, nobody is on screen in frames 83 to 100",
+  "must": [
+   "\\b(no|not|never|nobody|none|nope|\\w+n['’]t)\\b"
+  ],
+  "must_not": [
+   "^\\W*yes\\b"
+  ]
+ }
+]

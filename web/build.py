@@ -21,7 +21,7 @@ from web.settings import HEADERS
 
 LIVE = Path("live")
 CODE = ["server.py", "lens/__init__.py", "lens/agent.py", "lens/checker.py", "lens/tools.py", "lens/timing.py",
-        "lens/measure.py", "lens/rules.py", "lens/shots.py", "lens/video.py", "web/app.py", "web/chat.py",
+        "lens/measure.py", "lens/rules.py", "lens/scenes.py", "lens/shots.py", "lens/video.py", "web/app.py", "web/chat.py",
         "web/limits.py", "web/prepare.py", "web/settings.py", "web/signing.py", "web/clips.json"]
 
 PYPROJECT = """[project]
@@ -100,6 +100,9 @@ def main():
         report = tools.load(clip["id"])[1]
         (LIVE / "web/reports").mkdir(parents=True, exist_ok=True)
         (LIVE / "web/reports" / f"{clip['id']}.json").write_text(json.dumps(report), encoding="utf-8")
+        notes = Path("scenes/checked") / f"{clip['id']}.json"  # who is on screen
+        if notes.exists():
+            copy(notes, LIVE / notes)
         # Lrb looks at single frames in the lighter copy, which has exactly the same frames
         light = SITE / "clips" / clip["id"] / "phone.mp4"
         copy(light if light.exists() else find_video(clip), LIVE / "web/videos" / f"{clip['id']}.mp4")

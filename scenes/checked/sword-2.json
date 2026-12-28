@@ -1,0 +1,1163 @@
+{
+ "clip": "sword-2",
+ "shots": {
+  "1": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 0,
+     "end_frame": 1,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "reaching out to fight",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "raising sword to strike",
+       "expression": "straining in anger"
+      }
+     ]
+    },
+    {
+     "start_frame": 2,
+     "end_frame": 3,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "guarding with his bare hands",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "raising sword to strike",
+       "expression": "straining in anger"
+      }
+     ]
+    },
+    {
+     "start_frame": 4,
+     "end_frame": 5,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "dodging the sword",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging his sword",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 6,
+     "end_frame": 7,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "reaching out during combat",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword downward",
+       "expression": "shouting in anger"
+      }
+     ]
+    },
+    {
+     "start_frame": 8,
+     "end_frame": 9,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "moving away from attack",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "stepping back after swing",
+       "expression": "shouting in anger"
+      }
+     ]
+    },
+    {
+     "start_frame": 10,
+     "end_frame": 11,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "standing in the rain",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "angry and focused"
+      }
+     ]
+    },
+    {
+     "start_frame": 12,
+     "end_frame": 13,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "reaching hand forward",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword preparing stance",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 14,
+     "end_frame": 15,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "raising hand in warning",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword and glaring",
+       "expression": "angry and focused"
+      }
+     ]
+    },
+    {
+     "start_frame": 16,
+     "end_frame": 17,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "raising hand defensively",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 18,
+     "end_frame": 19,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "raising hand cautiously",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 20,
+     "end_frame": 21,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "standing ready in rain",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 22,
+     "end_frame": 23,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "standing ready in rain",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "reaching out with hand",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 24,
+     "end_frame": 25,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "standing ready in rain",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "raising sword to strike",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 26,
+     "end_frame": 27,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "ducking under the sword",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging his sword",
+       "expression": "angry and tense"
+      }
+     ]
+    },
+    {
+     "start_frame": 28,
+     "end_frame": 29,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "ducking under the sword",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "swinging his sword",
+       "expression": "not visible"
+      }
+     ]
+    }
+   ]
+  },
+  "2": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 30,
+     "end_frame": 31,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging a sword down",
+       "expression": "yelling"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "dodging the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 32,
+     "end_frame": 33,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword down",
+       "expression": "angry yelling"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "dodging the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 34,
+     "end_frame": 35,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "yelling"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "reaching hand out",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 36,
+     "end_frame": 37,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "tense"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "standing ready",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 38,
+     "end_frame": 39,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "tense"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "standing ready",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 40,
+     "end_frame": 41,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "watching opponent",
+       "expression": "tense"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "raising hand up",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 42,
+     "end_frame": 43,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "watching opponent",
+       "expression": "tense"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "raising hand up",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 44,
+     "end_frame": 45,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword forward",
+       "expression": "gritting teeth"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "dodging the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 46,
+     "end_frame": 47,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword forward",
+       "expression": "gritting teeth"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "dodging the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 48,
+     "end_frame": 49,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "pulling back sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "dodging the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 50,
+     "end_frame": 51,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "dodging or bracing",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "dodging the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 52,
+     "end_frame": 54,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "clutching his collar",
+       "expression": "shocked"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "standing nearby",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 55,
+     "end_frame": 57,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "pulling strap tight",
+       "expression": "surprised"
+      }
+     ]
+    },
+    {
+     "start_frame": 58,
+     "end_frame": 59,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "pulling strap tight",
+       "expression": "strained"
+      }
+     ]
+    },
+    {
+     "start_frame": 60,
+     "end_frame": 62,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "drawing his sword",
+       "expression": "determined"
+      }
+     ]
+    },
+    {
+     "start_frame": 63,
+     "end_frame": 65,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "raising sword up",
+       "expression": "determined"
+      }
+     ]
+    },
+    {
+     "start_frame": 66,
+     "end_frame": 68,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "raising sword overhead",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 69,
+     "end_frame": 71,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword high",
+       "expression": "straining"
+      }
+     ]
+    },
+    {
+     "start_frame": 72,
+     "end_frame": 74,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword high",
+       "expression": "straining"
+      }
+     ]
+    },
+    {
+     "start_frame": 75,
+     "end_frame": 76,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword high",
+       "expression": "yelling"
+      }
+     ]
+    },
+    {
+     "start_frame": 77,
+     "end_frame": 77,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword down",
+       "expression": "screaming"
+      }
+     ]
+    },
+    {
+     "start_frame": 78,
+     "end_frame": 78,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword down",
+       "expression": "screaming"
+      }
+     ]
+    },
+    {
+     "start_frame": 79,
+     "end_frame": 80,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword down",
+       "expression": "screaming"
+      }
+     ]
+    },
+    {
+     "start_frame": 81,
+     "end_frame": 82,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "getting struck down",
+       "expression": "not visible"
+      }
+     ]
+    }
+   ]
+  },
+  "3": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 83,
+     "end_frame": 100,
+     "people": []
+    },
+    {
+     "start_frame": 101,
+     "end_frame": 102,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "standing in the rain",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 103,
+     "end_frame": 103,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 104,
+     "end_frame": 104,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 105,
+     "end_frame": 105,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 106,
+     "end_frame": 106,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 107,
+     "end_frame": 107,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 108,
+     "end_frame": 108,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 109,
+     "end_frame": 109,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 110,
+     "end_frame": 110,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "facing the falling sword",
+       "expression": "not visible"
+      }
+     ]
+    }
+   ]
+  },
+  "4": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 111,
+     "end_frame": 111,
+     "people": []
+    },
+    {
+     "start_frame": 112,
+     "end_frame": 112,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "reaching for a sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 113,
+     "end_frame": 113,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "catching sword with hands",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 114,
+     "end_frame": 115,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "catching sword with hands",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 116,
+     "end_frame": 117,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "holding sword with hands",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 118,
+     "end_frame": 119,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "only a part",
+       "doing": "holding sword with hands",
+       "expression": "not visible"
+      }
+     ]
+    }
+   ]
+  },
+  "5": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 120,
+     "end_frame": 120,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 121,
+     "end_frame": 122,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 123,
+     "end_frame": 124,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 125,
+     "end_frame": 126,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 127,
+     "end_frame": 128,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 129,
+     "end_frame": 130,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 131,
+     "end_frame": 132,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 133,
+     "end_frame": 134,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 135,
+     "end_frame": 136,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 137,
+     "end_frame": 138,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "wrestling for the sword",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "wrestling for the sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 139,
+     "end_frame": 140,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "being thrown",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "throwing the Bandit leader",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 141,
+     "end_frame": 142,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "being thrown",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "throwing the Bandit leader",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 143,
+     "end_frame": 144,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "tumbling through air",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "throwing the Bandit leader",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 145,
+     "end_frame": 146,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "crashing onto ground",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "throwing the Bandit leader",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 147,
+     "end_frame": 148,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "falling onto ground",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "clearly",
+       "doing": "throwing the Bandit leader down",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 149,
+     "end_frame": 151,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "getting up from ground",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "kneeling with sword",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 152,
+     "end_frame": 153,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "lying on ground",
+       "expression": "not visible"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "kneeling on ground",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 154,
+     "end_frame": 154,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "reaching out hand",
+       "expression": "not visible"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "kneeling on ground",
+       "expression": "not visible"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "frames": 155
+}

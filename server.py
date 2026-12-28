@@ -18,7 +18,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Image
 from mcp.server.mcpserver.exceptions import ToolError
 
-from lens import tools
+from lens import scenes, tools
 
 mcp = MCPServer("lrb-lens", log_level="ERROR", instructions=(
     "Lrb-Lens measures how anime is timed. At 24 frames per second, 'ones' means a new drawing every frame, "
@@ -66,6 +66,13 @@ def find_moments(clip: str, timing: str, min_frames: int = 1) -> dict[str, Any]:
 def compare_shots(clip: str, shot_a: int, shot_b: int, other_clip: str = "") -> dict[str, Any]:
     """Compare two shots. Set other_clip if shot_b is in a different clip."""
     return tools.compare_shots(clip, shot_a, shot_b, other_clip)
+
+
+@tool
+def get_scene(clip: str, shot: int = 0) -> dict[str, Any]:
+    """Who is on screen, for how long, and what they do. Leave shot out for the whole clip. A person checked these
+    notes. Only some clips have them."""
+    return scenes.get_scene(clip, shot)
 
 
 @tool

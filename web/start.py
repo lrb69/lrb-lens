@@ -2,6 +2,7 @@
 
 Add --phone to also open it on a phone that is on the same Wi-Fi.
 Add --no-limit to ask as many questions as you like, on this computer only. Without it, everyone is limited.
+Add --team to let Lrb answer with a timing agent and a scene agent, instead of on its own.
 """
 import socket
 import sys
@@ -57,6 +58,7 @@ def main():
     prepare_all()
     print(f"Saved answers: {len(read_saved_answers())}")
     app.state.no_limit = no_limit
+    app.state.team = "--team" in sys.argv  # three agents instead of one
     app.mount("/", StaticFiles(directory=SITE, html=True))
     door, port = free_port("0.0.0.0" if phone else "127.0.0.1")
     address = f"http://localhost:{port}"

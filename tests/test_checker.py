@@ -4,7 +4,7 @@
 """
 from pathlib import Path
 
-from lens import checker, tools
+from lens import checker, scenes, tools
 from lens.agent import thinking_aloud
 from lens.timing import find_sections
 
@@ -30,6 +30,18 @@ def pretend_load(name):
     if key not in CLIPS:
         raise tools.Problem(f"There is no clip called '{name}'.")
     return CLIPS[key]
+
+
+# In punch, Aki is on screen in frames 0-11 and 24-35, which is 24 of 48. Ben is there from frame 12 to the end, and Cal is always there.
+AKI, BEN, CAL = [*range(12), *range(24, 36)], range(12, 48), range(48)
+
+
+def pretend_scene(name):
+    path, report = pretend_load(name)
+    if path.stem != "punch":
+        raise tools.Problem(f"Nobody has noted who is on screen in {path.name}.")
+    here = {"seen": "clearly", "doing": "fighting", "expression": "angry"}
+    return path, report, [{who: here for who, when in (("Aki", AKI), ("Ben", BEN), ("Cal", CAL)) if f in when} for f in range(48)]
 
 
 def c(clip, kind, **rest):
@@ -72,8 +84,45 @@ RIGHT = [
      [c("punch", "timing", start_frame=24, end_frame=31, timing="twos")], "What happens at frame 26 of punch?"),
     ("how long one drawing stays", "The drawing at frame 27 stays until frame 29, on threes until frame 35.",
      [c("calm", "timing", start_frame=27, end_frame=35, timing="threes")]),
+    ("screen time", "Aki is on screen for 24 of 48 frames, about 50%.", [c("punch", "screen_frames", who="Aki", value=24)]),
+    ("screen time listed as frames", "Ben gets 36 of the 48 frames.", [c("punch", "frames", who="ben", value=36)]),
+    ("screen time in one shot", "In shot 2, Aki is there for 12 frames, or 50%.", [c("punch", "screen_percent", shot=2, who="Aki", value=50)]),
+    ("screen time in seconds", "Ben is on screen for 1.5 seconds.", [c("punch", "screen_seconds", who="Ben", value=1.5)]),
+    ("where someone is", "Aki shows up twice, in frames 0 to 11 and frames 24 to 35.", [c("punch", "screen_frames", who="Aki", value=24)]),
+    ("when someone appears", "Ben comes in at frame 12.", [c("punch", "appears", who="Ben", start_frame=12)]),
+    ("someone who is there all the time", "Ben is there from frame 24 to 47.", [c("punch", "on_screen", who="Ben", shot=2)]),
+    ("someone who isn't there", "Aki is gone from frame 12 to 23.", [c("punch", "off_screen", who="Aki", start_frame=12, end_frame=23)]),
+    ("two people compared", "Ben gets 75% and Aki gets 50%.",
+     [c("punch", "screen_percent", who="Ben", value=75), c("punch", "screen_percent", who="Aki", value=50)]),
+    ("screen time next to timing", "Aki has 24 of 48 frames, and shot 2 runs at 20 drawings per second.",
+     [c("punch", "screen_frames", who="Aki", value=24), c("punch", "drawings_per_second", shot=2, value=20)]),
+    ("a name with the in front", "The Aki is on screen for 24 of 48 frames, or 50%.", [c("punch", "screen_frames", who="the Aki", value=24)]),
+    ("screen time with the first and last frame", "Aki has 24 of 48 frames, about 50%, from frame 0 to 35.",
+     [c("punch", "screen_frames", who="Aki", value=24, start_frame=0, end_frame=35)]),
+    ("screen percent with the first and last frame", "Aki has 24 of 48 frames, about 50%, from frame 0 to 35.",
+     [c("punch", "screen_percent", who="Aki", value=50, start_frame=0, end_frame=35)]),
+    ("a clip as long as someone else's screen time", "Cal has all 48 of 48 frames. Aki has 24 of 48 frames.",
+     [c("punch", "screen_frames", who="Cal", value=48), c("punch", "screen_frames", who="Aki", value=24)]),
+    ("no notes on the clip", "I only know the timing of calm, so I can't say who is in it.", []),
 ]
 WRONG = [
+    ("the wrong screen time", "Aki is on screen for 30 frames.", [c("punch", "screen_frames", who="Aki", value=30)]),
+    ("the wrong screen percent", "Aki gets 60%.", [c("punch", "screen_percent", who="Aki", value=60)]),
+    ("someone else's screen time", "Aki gets 75%.", [c("punch", "screen_percent", who="Aki", value=75)]),
+    ("two people swapped", "Ben is on screen for 50% of it. Aki has 75%.",
+     [c("punch", "screen_percent", who="Ben", value=75), c("punch", "screen_percent", who="Aki", value=50)]),
+    ("screen time with an empty list", "Aki is on screen for 24 frames.", []),
+    ("a shot's length used as screen time", "Aki is there for all 24 frames of shot 2.", [c("punch", "on_screen", who="Aki", shot=2)]),
+    ("appearing at the wrong frame", "Ben comes in at frame 24.", [c("punch", "appears", who="Ben", start_frame=24)]),
+    ("someone said to be gone who is there", "Aki is gone in shot 1.", [c("punch", "off_screen", who="Aki", shot=1)]),
+    ("someone who isn't in the clip", "Goku is on screen for 24 frames.", [c("punch", "screen_frames", who="Goku", value=24)]),
+    ("a clip without notes", "Aki is on screen for 24 frames.", [c("calm", "screen_frames", who="Aki", value=24)]),
+    ("screen time without a name", "Someone is there for 24 frames.", [c("punch", "screen_frames", value=24)]),
+    ("a wrong percent with the first and last frame", "Aki has 60%, from frame 0 to 35.",
+     [c("punch", "screen_percent", who="Aki", value=60, start_frame=0, end_frame=35)]),
+    ("the clip's percent for only a part of it", "Aki has 50% of frames 0 to 30.",
+     [c("punch", "screen_percent", who="Aki", value=50, start_frame=0, end_frame=30)]),
+    ("the wrong stretch", "Aki is there for 50%, from frame 5 to 11.", [c("punch", "screen_percent", who="Aki", value=50)]),
     ("the wrong end of one drawing", "That drawing stays from frame 26 to 29, on twos until frame 31.",
      [c("punch", "timing", start_frame=24, end_frame=31, timing="twos")], "What happens at frame 26 of punch?"),
     ("one drawing, but nothing measured", "That drawing stays until frame 27.", [], "What happens at frame 26 of punch?"),
@@ -127,15 +176,16 @@ REAL_ANSWERS = [
 
 
 def results():
-    kept = tools.load, tools.clip_files
+    kept = tools.load, tools.clip_files, scenes.load
     tools.load, tools.clip_files = pretend_load, lambda: [path for path, _ in CLIPS.values()]
+    scenes.load = pretend_scene
     try:
         for should_pass, cases in ((True, RIGHT), (False, WRONG)):
             for name, answer, claims, *question in cases:
                 problems = checker.check(answer, claims, *question)
                 yield should_pass, name, problems, should_pass == (not problems)
     finally:
-        tools.load, tools.clip_files = kept
+        tools.load, tools.clip_files, scenes.load = kept
     for words in REAL_ANSWERS:
         found = thinking_aloud(words)
         yield True, f"a real answer: {words[:45]}...", [found] if found else [], not found

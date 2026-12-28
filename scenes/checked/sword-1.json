@@ -1,0 +1,1155 @@
+{
+ "clip": "sword-1",
+ "shots": {
+  "1": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 0,
+     "end_frame": 5,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 6,
+     "end_frame": 8,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 9,
+     "end_frame": 11,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 12,
+     "end_frame": 17,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 18,
+     "end_frame": 18,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 19,
+     "end_frame": 19,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 20,
+     "end_frame": 20,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 21,
+     "end_frame": 21,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 22,
+     "end_frame": 22,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 23,
+     "end_frame": 23,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 24,
+     "end_frame": 24,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 25,
+     "end_frame": 25,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 26,
+     "end_frame": 26,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 27,
+     "end_frame": 27,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 28,
+     "end_frame": 28,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 29,
+     "end_frame": 29,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 30,
+     "end_frame": 30,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 31,
+     "end_frame": 31,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 32,
+     "end_frame": 32,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 33,
+     "end_frame": 33,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 34,
+     "end_frame": 34,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 35,
+     "end_frame": 35,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 36,
+     "end_frame": 37,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 38,
+     "end_frame": 38,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 39,
+     "end_frame": 39,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 40,
+     "end_frame": 40,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 41,
+     "end_frame": 41,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 42,
+     "end_frame": 42,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 43,
+     "end_frame": 44,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 45,
+     "end_frame": 46,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 47,
+     "end_frame": 48,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 49,
+     "end_frame": 50,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 51,
+     "end_frame": 52,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 53,
+     "end_frame": 54,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 55,
+     "end_frame": 56,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 57,
+     "end_frame": 58,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 59,
+     "end_frame": 60,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "holding sword ready",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 61,
+     "end_frame": 62,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword forward",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 63,
+     "end_frame": 64,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword forward",
+       "expression": "gritting teeth"
+      }
+     ]
+    },
+    {
+     "start_frame": 65,
+     "end_frame": 66,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "swinging sword forward",
+       "expression": "gritting teeth"
+      }
+     ]
+    }
+   ]
+  },
+  "2": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 67,
+     "end_frame": 68,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "shouting angrily",
+       "expression": "furious"
+      }
+     ]
+    },
+    {
+     "start_frame": 69,
+     "end_frame": 70,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "shouting loudly",
+       "expression": "screaming"
+      }
+     ]
+    },
+    {
+     "start_frame": 71,
+     "end_frame": 72,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "shouting in battle",
+       "expression": "furious"
+      }
+     ]
+    },
+    {
+     "start_frame": 73,
+     "end_frame": 74,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "shouting while running",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 75,
+     "end_frame": 76,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 77,
+     "end_frame": 78,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 79,
+     "end_frame": 80,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 81,
+     "end_frame": 82,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 83,
+     "end_frame": 84,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 85,
+     "end_frame": 86,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 87,
+     "end_frame": 88,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 89,
+     "end_frame": 90,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 91,
+     "end_frame": 92,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 93,
+     "end_frame": 94,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 95,
+     "end_frame": 97,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 98,
+     "end_frame": 99,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 100,
+     "end_frame": 101,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 102,
+     "end_frame": 103,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 104,
+     "end_frame": 105,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward with sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 106,
+     "end_frame": 107,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "someone else",
+       "seen": "only a part",
+       "doing": "lying dead",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 108,
+     "end_frame": 109,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      }
+     ]
+    },
+    {
+     "start_frame": 110,
+     "end_frame": 111,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      }
+     ]
+    },
+    {
+     "start_frame": 112,
+     "end_frame": 113,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      }
+     ]
+    },
+    {
+     "start_frame": 114,
+     "end_frame": 115,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      }
+     ]
+    },
+    {
+     "start_frame": 116,
+     "end_frame": 117,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      }
+     ]
+    },
+    {
+     "start_frame": 118,
+     "end_frame": 119,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "standing still",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 120,
+     "end_frame": 121,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "running forward",
+       "expression": "angry"
+      },
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "reaching out",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 122,
+     "end_frame": 123,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "clashing swords",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "shouting and swinging the sword",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 124,
+     "end_frame": 125,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "swinging sword",
+       "expression": "not visible"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "falling back",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 126,
+     "end_frame": 127,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "walking past",
+       "expression": "not visible"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "clearly",
+       "doing": "falling down",
+       "expression": "angry"
+      }
+     ]
+    },
+    {
+     "start_frame": 128,
+     "end_frame": 129,
+     "people": [
+      {
+       "who": "Luo-Lang",
+       "seen": "from behind",
+       "doing": "walking away",
+       "expression": "not visible"
+      },
+      {
+       "who": "someone else",
+       "seen": "clearly",
+       "doing": "lying dead",
+       "expression": "neutral"
+      },
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "falling to ground",
+       "expression": "not visible"
+      }
+     ]
+    }
+   ]
+  },
+  "3": {
+   "checked": true,
+   "drawings": [
+    {
+     "start_frame": 130,
+     "end_frame": 131,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 132,
+     "end_frame": 133,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 134,
+     "end_frame": 135,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 136,
+     "end_frame": 137,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 138,
+     "end_frame": 139,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 140,
+     "end_frame": 141,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 142,
+     "end_frame": 143,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 144,
+     "end_frame": 145,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 146,
+     "end_frame": 147,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 148,
+     "end_frame": 149,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 150,
+     "end_frame": 150,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 151,
+     "end_frame": 151,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 152,
+     "end_frame": 152,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 153,
+     "end_frame": 153,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 154,
+     "end_frame": 154,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    },
+    {
+     "start_frame": 155,
+     "end_frame": 155,
+     "people": [
+      {
+       "who": "Bandit leader",
+       "seen": "only a part",
+       "doing": "Gripping a sword tightly and swinging it",
+       "expression": "not visible"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "frames": 156
+}

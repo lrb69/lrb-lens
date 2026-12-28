@@ -4,6 +4,8 @@
 
 ### [Try it live: lrb-lens.vercel.app](https://lrb-lens.vercel.app)
 
+The trained model is on Hugging Face: [HailLRBSama/koma](https://huggingface.co/HailLRBSama/koma)
+
 ![Lrb-Lens showing a Superman clip as a manga page, with a timing strip below](docs/fight.jpg)
 
 Animation is drawn, and artists choose how long each drawing stays on screen. A new drawing in
@@ -15,7 +17,8 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
 - **Redraws the video as manga** while it plays, with ink lines and dots, on the graphics chip (WebGL)
 - **Shows every drawing as a box**, as wide as the time it stays. Slide along it, or type a frame number
 - **Answers questions** through an AI agent called Lrb, with buttons that jump to the frame he means
-- **Checks his numbers.** Code compares every measured number with the clip before you see it
+- **Knows who is on screen.** Ask how much screen time a character gets, or who is there in the fastest shot
+- **Checks his numbers.** Code compares every number about a clip with the measurements before you see it
 - **Three looks:** Fight page, Flashback and Shoujo petals. It works on laptops, Android and iPhone
 
 | Ask Lrb | Flashback | Shoujo petals |
@@ -28,6 +31,8 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
 A question from the website (FastAPI) or the terminal
      |
   Agent (Gemini)  <-- MCP -->  Tools  -->  Koma, the timing model
+     |                           |
+     |                           +------>  Scene notes: who is on screen
      |
   Claim checker   -- something wrong? back to the agent, at most twice
      |
@@ -37,14 +42,16 @@ A question from the website (FastAPI) or the terminal
 | Part | What it does |
 |---|---|
 | **Koma** (`lens/network.py`) | A small PyTorch model I trained. It decides whether each frame shows a new drawing |
-| **Tools** (`server.py`) | Six MCP tools, such as `analyze_clip` and `find_moments`. Any app that supports MCP can use them |
+| **Scene notes** (`scenes/`) | Who is in every drawing and what they do. Gemini wrote the first draft, and I corrected it |
+| **Tools** (`server.py`) | Seven MCP tools, such as `analyze_clip` and `get_scene`. Any app that supports MCP can use them |
 | **Agent** (`lens/agent.py`) | Gemini chooses the tools, reads the results and explains them in plain words. If one Gemini model is busy, a second one takes over |
-| **Claim checker** (`lens/checker.py`) | Code that compares every number in an answer with Koma's measurements |
+| **Claim checker** (`lens/checker.py`) | Code that compares every number in an answer with Koma's measurements and the scene notes |
 | **Website** (`web/`) | A FastAPI server, with a page in plain HTML, CSS and JavaScript |
 
 **On the live site**, Koma has already measured every clip on my computer, so the server on Vercel needs no
-PyTorch. It has the finished reports, and Redis counts the questions. On the website, Koma's report is sent along
-with each question, so the agent only needs the tools to look at a picture or at another clip.
+PyTorch. It has the finished reports, and Redis counts the questions. On the website, Koma's report and
+the scene notes are sent along with each question, so the agent only needs the tools to look at a picture or at
+another clip.
 
 ## Koma, the timing model
 
@@ -75,9 +82,66 @@ right, and 145 of the 145 ordinary ones.
 
 My first network, trained only on generated stick figures, scored 65.7% on two held-out clips.
 
+## Scene notes: who is on screen
+
+Koma knows nothing about characters. To answer "How much screen time does Maki have?", I needed something else:
+
+1. **Gemini looks at every drawing** in a shot at once, with a short description of each character, and says who is
+   there, how clearly, and what they do (`scenes/look.py`).
+2. **I check it** on a page made for that (`scenes/check.py`). It puts the shots where Gemini never saw someone clearly
+   first, because that is where it guesses.
+3. **Only the corrected notes are used.** The agent never identifies anyone by itself.
+
+| Clip | Is this character in this frame? Gemini's first draft, compared with my final notes |
+|---|---|
+| JJK 1 | 97.9% |
+| JJK 2 | 97.8% |
+| Sword of the Stranger 1 | **85.3%** |
+| Sword of the Stranger 2 | 99.4% |
+| Superman | 98.4% |
+| **All 769 frames** | **95.8%** |
+
+A good average hid a bad mistake. In one shot of Sword of the Stranger 1 you see only hands and a sword, and Gemini gave
+them to the wrong man. That made his screen time 24% instead of 8%. The page had marked that shot as one to look at
+closely.
+
+I corrected Gemini's draft instead of starting from nothing, so I may have missed some of its mistakes, and the real
+score may be lower. Claude helped me check difficult drawings. Expressions were the weakest part, so the agent only says
+that someone "looks" angry.
+
+## One agent or a team of three?
+
+Many AI projects use several agents. I wanted to know if that helps here, so I built both and measured it.
+
+- **One agent** reads Koma's report and the scene notes, and answers.
+- **The team** (`lens/team.py`, built with LangGraph) has a leader who asks a timing agent and a scene agent. They work at
+  the same time and see only their own data. The leader combines what they find.
+
+Both got the same 24 questions, model, notes and claim checker. I set the rule before seeing any result: the team wins
+only with at least 3 more right answers, because it costs more.
+
+| 24 questions | One agent | Team of three |
+|---|---|---|
+| Right, marked by code | 22 | 23 |
+| Right, after reading every answer | 23 | 23 |
+| Typical time | **3.0 s** | 8.3 s |
+| Gemini requests for each question | **1.4** | 8.1 |
+| First draft had a mistake | **5** | 11 |
+
+**One agent won, so that is what runs on the website.** The notes for a short clip fit in one request. Splitting them up
+only added messages, and with them more chances to make a mistake. A team may still make sense when there is too much for
+one agent to read.
+
+The code marked "slower than shot 3" as wrong for "is it the fastest one?", although it answers the question. That is the
+one answer I changed. Both missed the same question: asked how many holds there are, they said where the hold is, but not
+that there is only one.
+
+This is a small test, run once. Claude, who helped build both versions, also wrote the questions. The answers were fixed
+in advance, and neither version was changed during the test. Every question and answer is in `tests/`.
+
 ## The agent
 
-These scores are from before the website and some later changes to its instructions.
+These scores are from before the website, the scene notes and some later changes to its instructions.
 
 | Test | Answered correctly |
 |---|---|
@@ -109,14 +173,18 @@ I read every draft from all three runs, because my own report first counted its 
   "82 frames" into a vaguer "90 percent". Both causes are fixed.
 - It can catch false statements, but not missing ones, such as the 12 shots above.
 
+The checker now covers screen time too. In the test of 24 questions it put a warning on three correct answers, one from
+the single agent and two from the team. It was too strict in three ways, such as not knowing that "the Gorilla" is
+"Gorilla". All three are fixed, with tests for right and wrong versions of each.
+
 ### What testing it by hand found
 
 The tests above passed, and then using the website like a visitor still found real problems:
 
 | What happened | What I changed |
 |---|---|
-| It named the wrong characters in a clip | It no longer names characters, because nothing measures them |
-| It made up how long a character was on screen, then agreed with me when I pushed back | It must check before agreeing. "Checked" now appears only when Koma measured something |
+| It named the wrong characters in a clip | It stopped naming characters until the scene notes existed. Now it only uses the names in them |
+| It made up how long a character was on screen, then agreed with me when I pushed back | It must check before agreeing. "Checked" now appears only when something was measured or noted |
 | I typed "Hhm" and it showed its private planning | It must use its answer tool, and code blocks planning. That message is now a test |
 | A correct answer got a warning, because the checker didn't know how long a single drawing stays | It knows now, with new tests for right and wrong versions |
 | The page said "nothing moves" during a hold, but blood and background were moving | I corrected the page after looking at the frames |
@@ -152,12 +220,14 @@ in one office share it.
   completely new show.
 - Fire, smoke or other effects moving behind a still character often count as new drawings by mistake.
 - It misses some new drawings in dark, fast fights and during quick camera moves.
-- It measures change and does not recognise objects or characters.
+- Koma measures change and does not recognise objects or characters. Who is on screen is only known for the five clips
+  on the website, because every new clip needs names, a pass by Gemini and a person to check it.
 - Shot cuts are found by hand-tuned rules. They found about 92% of 900 test cuts that I made by joining clips.
 - It expects animation at 24 frames per second. Copies at 30 or 60 are converted back, and clips can
   be up to 2 minutes long.
-- The claim checker covers timing and frame numbers. It can't check anything else the agent says.
-- The agent was tested on 41 questions by its own author, which is a small test.
+- The claim checker covers timing, frame numbers and screen time. It can't check anything else the agent says, such as
+  what a character is doing.
+- The agent was tested on 41 questions, and later on 24 more, all written by the people who made it. That is a small test.
 
 ## Project structure
 
@@ -167,7 +237,8 @@ lrb-lens/
 ├── analyze.py      timing report for one clip
 ├── server.py       offers the tools through MCP
 ├── lens/           the code behind it all
-│   ├── agent.py, checker.py, tools.py            answering questions
+│   ├── agent.py, checker.py, tools.py, scenes.py   answering questions
+│   ├── team.py                                   the team of three, with LangGraph
 │   ├── timing.py, shots.py, video.py             reading a clip
 │   └── network.py, measure.py, rules.py, labels.py   Koma
 ├── web/            the website
@@ -177,8 +248,9 @@ lrb-lens/
 │   ├── chat.py, save_answers.py, answers.json    the chat with Lrb
 │   ├── limits.py, signing.py                     limits and signatures
 │   └── site/                                     the page itself
+├── scenes/         who is on screen: look.py asks Gemini, check.py is the page to correct it
 ├── training/       label clips, train Koma and score it
-├── tests/          tests for the checker, the agent and the tools
+├── tests/          tests for the checker, the agent, the tools, and one agent against a team
 ├── models/         the trained model
 ├── data/           my hand-made labels, and the AI ones for new_fight.mp4
 ├── docs/           the pictures on this page
@@ -206,7 +278,10 @@ GEMINI_API_KEY=your-key-here
 |---|---|
 | `python -m web.start` | Open the website. Add `--phone` to try it on a phone on the same Wi-Fi |
 | `python -m web.start --no-limit` | The same, with no question limit on your own computer |
+| `python -m web.start --team` | Let the team of three answer instead of one agent |
 | `python -m web.save_answers` | Save answers to the suggested questions, after you approve each one |
+| `python -m scenes.look superman --lite` | Ask Gemini who is on screen in a clip. The names go in `scenes/cast.json` |
+| `python -m scenes.check` | Check and correct what Gemini saw |
 | `python -m web.build` | Make a `live` folder for Vercel, with only the files the live site needs |
 
 **To put it online:** run the build, then `vercel deploy --prod` inside `live`. The Vercel project needs
@@ -218,9 +293,10 @@ GEMINI_API_KEY=your-key-here
 |---|---|
 | `python ask.py` | Chat with the agent. Your questions, and any frames it looks at, are sent to Google |
 | `python analyze.py clips/my_clip.mp4` | Timing report for one clip, with no AI or internet |
-| `python -m tests.test_checker` | Try to fool the claim checker, 65 cases (no key needed) |
+| `python -m tests.test_checker` | Try to fool the claim checker, 94 cases (no key needed) |
 | `python -m tests.try_tools clip_a.mp4 clip_b.mp4` | Try the MCP tools |
 | `python -m tests.ask_questions` | Test the agent. The questions are about my clips, so change them for yours |
+| `python -m tests.one_or_team` | One agent against the team, about 20 minutes on the free limit |
 | `python -m training.label clips/my_clip.mp4` | Label a clip by hand |
 | `python -m training.train` | Train Koma again on every labelled clip except the test clips |
 | `python -m training.score clips/my_clip.mp4` | Score Koma on a labelled clip |

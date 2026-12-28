@@ -28,9 +28,21 @@ function addMessage(kind, words) {
 
 const toNewest = () => { log.scrollTop = log.scrollHeight; };
 
+const CHECKED = { timing: "Timing checked by Koma", scene: "Checked against the scene notes",
+  both: "Checked by Koma and the scene notes" };
+
+// Where a number is in the answer, or -1. The 12 inside 129 or 5.12 doesn't count
+function placeOf(number, words) {
+  if (!number) return -1;
+  for (let at = words.indexOf(number); at >= 0; at = words.indexOf(number, at + 1)) {
+    if (!/[\w.-]$/.test(words.slice(0, at)) && !/^(\w|\.\d)/.test(words.slice(at + number.length))) return at;
+  }
+  return -1;
+}
+
 function showAnswer(inside, news) {
   const text = inside.querySelector("p");
-  const at = news.number ? news.answer.indexOf(news.number) : -1;
+  const at = placeOf(news.number, news.answer);
   text.textContent = news.answer;
   if (at >= 0) {                              // the Fight page makes the main number big and red
     const after = at + news.number.length;
@@ -45,12 +57,12 @@ function showAnswer(inside, news) {
     }));
     inside.append(jumps);
   }
-  if (news.status === "checked") inside.append(make("small", "", "Timing checked by Koma"));
+  if (news.status === "checked") inside.append(make("small", "", CHECKED[news.checked] || CHECKED.timing));
   if (news.left <= 3) {
     const left = news.left === 0 ? "That was your last question for today" : `${news.left} question${news.left === 1 ? "" : "s"} left today`;
     inside.append(make("small", "", left));
   }
-  if (news.status === "warning") inside.append(make("small", "", "Koma couldn't confirm all of this"));
+  if (news.status === "warning") inside.append(make("small", "", "I couldn't confirm all of this"));
 }
 
 async function showMoment({ clip: id, frame }) {
@@ -141,7 +153,7 @@ document.addEventListener("clipchange", showIdeas);
 
 function openChat() {
   if (!log.children.length) {
-    const hello = addMessage("lrb", "Hi, I'm Lrb! Ask me how this fight is animated. I check every number with Koma before I answer.");
+    const hello = addMessage("lrb", "Hi, I'm Lrb! Ask me how this fight is animated or who is on screen. I check every number before I answer.");
     hello.append(make("small", "", "You can ask 10 questions a day. The suggested ones are free."));   // the 10 is set in limits.py
   }
   pageWas = scrollY;

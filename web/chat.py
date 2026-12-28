@@ -9,7 +9,7 @@ import re
 import time
 from pathlib import Path
 
-from lens import tools
+from lens import scenes, tools
 from lens.agent import Agent, AgentProblem
 from server import mcp
 from web import limits
@@ -55,13 +55,18 @@ NOTE = """On the website
   "Shot 3 opens on a hold. The drawing at frame 70 stays for 14 frames, so the fight seems to hold its
   breath before it starts again."
 - Frames count from 0. If you are asked how many frames a clip has, say it like "117 frames, numbered
-  0 to 116".
+  0 to 116"."""
 
-Koma's report on {clip}
+TIMING = """Koma's report on {clip}
 Everything Koma measured in this clip is here, and it is exactly what the tools would tell you. "twos 62-75" means
 frames 62 to 75 are on twos. Answer from it straight away. Only use a tool to see a picture (get_frame) or for
 another clip.
 {report}"""
+
+SCENE = """Scene notes on {clip}
+Who is on screen in this clip and what they do, checked by a person. "11-16 Maki (only a part)" means that in frames
+11 to 16 only a part of Maki shows. They are exactly what get_scene would tell you, so answer from them straight away.
+{scene}"""
 
 
 def tidy(question):
@@ -115,7 +120,8 @@ def save_answer(clip, question, news):
 class Lrb:
     """Keeps the agent awake while the website runs, and answers one question at a time for each visitor."""
 
-    def __init__(self):
+    def __init__(self, team=False):
+        self.team = team  # three agents instead of one
         self.awake = asyncio.Event()  # set once Lrb is ready, or couldn't start
         self.bedtime = asyncio.Event()
         self.problem = self.agent = None
@@ -130,8 +136,12 @@ class Lrb:
 
     async def stay_awake(self):
         try:
-            async with Agent(server=mcp) as self.agent:
-                print("Lrb is ready to chat.", flush=True)
+            if self.team:
+                from lens.team import Team as Kind  # here, because the live website doesn't have LangGraph
+            else:
+                Kind = Agent
+            async with Kind(server=mcp) as self.agent:
+                print("Lrb and the team are ready to chat." if self.team else "Lrb is ready to chat.", flush=True)
                 self.awake.set()
                 await self.bedtime.wait()
         except AgentProblem as problem:
@@ -162,23 +172,23 @@ class Lrb:
 
     async def answer(self, tell, clip, question, frame, earlier):
         def on_step(tool, inputs):
+            if self.team and tool.startswith("ask_"):
+                print(f"  Lrb asks the {tool.split('_')[1]} agent: {inputs['question']}", flush=True)
             tell({"step": f"Looking at frame {inputs.get('frame')}…" if tool == "get_frame"
-                  else "Koma is checking the clip…"})
+                  else "Checking who is on screen…" if tool in ("get_scene", "ask_scene_agent") else "Koma is checking the clip…"})
 
-        names = ", ".join(f"{c['id']} is {c['label']}" for c in CLIPS.values() if find_video(c))
-        people = "\n".join(f"  {c['id']}: {c.get('about') or 'nothing to add'}"
-                           for c in CLIPS.values())
-        note = NOTE.format(clip=clip, people=people, title=CLIPS[clip]["title"], frame=frame, names=names,
-                           report=tools.whole_report(clip, frame))
-        chat = self.agent.new_chat(note, earlier)
+        chat = brief(self.agent, clip, frame, earlier)
         counting, started = [], time.monotonic()
         chat.on_reply = lambda: counting.append(asyncio.create_task(asyncio.to_thread(limits.count_gemini)))
         try:
             reply = await chat.ask(question, on_step, lambda seconds: tell({"wait": seconds}))
-            tell({"answer": with_full_names(reply.text), "plain": reply.text, "status": label_for(reply),
+            tell({"answer": with_full_names(reply.text), "plain": reply.text, "status": label_for(reply), "checked": checked_by(reply),
                   "number": main_number(reply), "jumps": find_jumps(reply, clip)})
             if not LIVE:  # never on the live site, where chats belong to visitors
                 print(f"\n{clip}: {question}\n  {reply.text}  [{label_for(reply)}]", flush=True)
+                for step in reply.steps:
+                    if step["tool"].startswith("ask_"):
+                        print(f"  The {step['tool'].split('_')[1]} agent found: {step['result']}", flush=True)
                 for number, draft in enumerate(reply.drafts, 1):
                     for problem in draft["problems"]:
                         print(f"  Checker, try {number}: {problem}", flush=True)
@@ -194,6 +204,23 @@ class Lrb:
                 await asyncio.shield(asyncio.gather(*counting, return_exceptions=True))
 
 
+def brief(agent, clip, frame, earlier=()):
+    """A new chat about one clip, with everything the agent should know first."""
+    names = ", ".join(f"{c['id']} is {c['label']}" for c in CLIPS.values() if find_video(c))
+    people = "\n".join(f"  {c['id']}: {c.get('about') or 'nothing to add'}" for c in CLIPS.values())
+    return agent.new_chat(
+        NOTE.format(clip=clip, people=people, title=CLIPS[clip]["title"], frame=frame, names=names), earlier,
+        timing=TIMING.format(clip=clip, report=tools.whole_report(clip, frame)),
+        scene=SCENE.format(clip=clip, scene=scene_notes(clip)))
+
+
+def scene_notes(clip):
+    try:
+        return scenes.in_words(clip)
+    except tools.Problem:
+        return "There are none for this clip."
+
+
 def with_full_names(text):
     """sword-1 becomes Sword of the Stranger 1."""
     for clip in CLIPS.values():
@@ -202,11 +229,18 @@ def with_full_names(text):
 
 
 def label_for(reply):
-    """"checked" only if Koma measured something in the answer. Saying which frames it is about isn't enough."""
+    """"checked" only if something in the answer was measured or noted. Saying which frames it is about isn't enough."""
     measured_kinds = ("timing", "mostly", "changes", "longest", "sections", "percent", "frames")
-    real = any(c.get("kind") in ("drawings", "drawings_per_second") or c.get("kind") in measured_kinds and c.get("timing")
+    real = any(c.get("kind") in ("drawings", "drawings_per_second") or c.get("who") or c.get("kind") in measured_kinds and c.get("timing")
                for c in reply.claims)
     return reply.status if real or reply.status == "warning" else "nothing to check"
+
+
+def checked_by(reply):
+    """What the numbers were checked against, for the line under the answer."""
+    scene = any(c.get("who") for c in reply.claims)
+    timing = any(c.get("timing") or c.get("kind") in ("drawings", "drawings_per_second") for c in reply.claims)
+    return "both" if scene and timing else "scene" if scene else "timing"
 
 
 def main_number(reply):
@@ -215,7 +249,7 @@ def main_number(reply):
     for claim in reply.claims:
         value = claim.get("value")
         if isinstance(value, (int, float)) and claim.get("kind") not in ("start_frame", "end_frame", "shots"):
-            unit = r" frames?" if claim["kind"] == "frames" else ""
+            unit = (r" frames?" if claim["kind"] == "frames" else "%" if claim["kind"] == "screen_percent" else "")
             match = re.search(rf"(?<![\w.-]){re.escape(f'{value:g}')}{unit}(?![\w]|\.\d)", reply.text)
             if match:
                 found.append((match.start(), match[0]))
@@ -240,7 +274,11 @@ def find_jumps(reply, clip):
             places.append((home, number, f"frame {number}"))
     if not places:  # no frame in the text, so go to the start of each shot it talks about
         for claim in claims:
-            if claim.get("shot"):
+            if claim.get("who") and claim.get("kind") != "off_screen":  # where they first come on screen
+                frames = scenes.load(clip_of(claim))[2]
+                part = scenes.stretches(frames, scenes.find_person(frames, claim["who"]), 0, len(frames) - 1)[0]
+                places.append((clip_of(claim), part[0], f"{claim['who']}, frame {part[0]}"))
+            elif claim.get("shot"):
                 shots = tools.shots_of(tools.load(clip_of(claim))[1])
                 places.append((clip_of(claim), shots[claim["shot"] - 1][0], f"shot {claim['shot']}"))
     jumps = []

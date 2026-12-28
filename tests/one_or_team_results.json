@@ -1,0 +1,583 @@
+[
+ {
+  "question": 1,
+  "who": "one",
+  "text": "There are 6 frames on ones in this clip, running at an average of 12.6 drawings per second. On ones means a new drawing in every frame, which happens at frame 39, frame 68, frames 77 to 78, and frames 89 to 90.",
+  "seconds": 3.9,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 1,
+  "who": "team",
+  "text": "In jjk-2, there are 6 frames on ones, such as frame 39 and frame 90, which brings sudden sharp details to the action.",
+  "seconds": 4.3,
+  "requests": 4,
+  "status": "checked",
+  "drafts": 2,
+  "asked": [
+   "ask_timing_agent: How many frames of jjk-2.mp4 are on ones? -> In jjk-2.mp4, shot 1 (frames 0 to 90), the frames on ones are: 39-39, 68-68, 77-78, and 89-90. In total, there are 6 frames on ones (frames 39, 68, 77, 78, 89, 90)."
+  ]
+ },
+ {
+  "question": 2,
+  "who": "team",
+  "text": "The longest stretch on ones in sword-1 is in shot 1 from frame 18 to frame 35, lasting 18 frames so the action feels fast and fluid.",
+  "seconds": 6.8,
+  "requests": 6,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: What is the longest stretch on ones, and how long is it in sword-1? -> In sword-1, the longest stretch on ones is in Shot 1, spanning frames 18 to 35, which is 18 frames long (18 drawings).",
+   "ask_scene_agent: Who is on screen in sword-1? -> In clip sword-1:\n\nWhole clip (Frames 0-155):\n- Bandit leader: on screen for 156 of 156 frames (Frames 0-155)\n- someone else: on screen for 18 of 156 frames (Frames 106-119, 126-129)\n- Luo-Lang: on screen for 12 of 156 frames (Frames 118-129)\n\nShot breakdown:\n- Shot 1 (Frames 0-66):\n  - Bandit leader: on screen for 67 of 67 frames (Frames 0-66)\n- Shot 2 (Frames 67-129):\n  - Bandit leader: on screen for 63 of 63 frames (Frames 67-129)\n  - someone else: on screen for 18 of 63 frames (Frames 106-119, 126-129)\n  - Luo-Lang: on screen for 12 of 63 frames (Frames 118-129)\n- Shot 3 (Frames 130-155):\n  - Bandit leader: on screen for 26 of 26 frames (Frames 130-155)"
+  ]
+ },
+ {
+  "question": 2,
+  "who": "one",
+  "text": "The longest stretch on ones in sword-1 is from frame 18 to frame 35, lasting for 18 frames. This happens in shot 1, giving the action a smooth and detailed feel.",
+  "seconds": 8.1,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 3,
+  "who": "one",
+  "text": "Shot 3 has the fewest drawings per second at 12.8, running across frames 80 to 126.",
+  "seconds": 5.8,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 3,
+  "who": "team",
+  "text": "Shot 3 has the fewest drawings per second at 12.8, running at twos for most of the shot with a quick burst of ones at frame 104 so the action hits with a sudden weight.",
+  "seconds": 32.1,
+  "requests": 16,
+  "status": "checked",
+  "drafts": 2,
+  "asked": [
+   "ask_timing_agent: Which shot in superman has the fewest drawings per second? -> In superman, Shot 3 (frames 80 to 126) has the fewest drawings per second, with 12.8 drawings per second (24 drawings across 47 frames).",
+   "ask_timing_agent: What are the drawings per second and frame ranges for all shots in superman? -> Here are the drawings per second and frame ranges for all shots in superman:\n- Shot 1: frames 0 to 53 (54 frames), 18.5 drawings per second\n- Shot 2: frames 54 to 79 (26 frames), 21.2 drawings per second\n- Shot 3: frames 80 to 126 (47 frames), 12.8 drawings per second\n- Shot 4: frames 127 to 188 (62 frames), 14.1 drawings per second\n- Shot 5: frames 189 to 249 (61 frames), 19.7 drawings per second",
+   "ask_scene_agent: Who is on screen in superman around frame 80? -> In clip superman, shot 3 (frames 80-122), both Superman and Gorilla are on screen at frame 80. Specifically:\n- Superman: on screen for frames 80-122 (clearly standing between gorilla legs at frame 80).\n- Gorilla: on screen for frames 80-122 (only a part, framing the shot at frame 80).",
+   "ask_timing_agent: What is the timing of shot 3 in superman? -> Shot 3 in superman (frames 80 to 126): twos 80-103; ones 104-104; twos 105-126.",
+   "ask_timing_agent: What is the timing of shot 1 in superman? -> In superman clip, shot 1 (frames 0 to 54, 54 frames in total) has the following timing order: twos 0-7; ones 8-15; twos 16-25; ones 26-26; threes 27-29; twos 30-35; ones 36-53. Overall, it consists of 50% ones, 44% twos, and 6% threes (40 drawings total).",
+   "ask_timing_agent: What is the timing of shot 4 in superman? -> In superman, Shot 4 spans frames 127 to 188 (62 frames total). Its timing order is: twos 127-178; ones 179-185; twos 186-187; ones 188-188.",
+   "ask_timing_agent: What is drawings per second for shot 2 in superman? -> Shot 2 in superman has 21.2 drawings per second (frames 54 to 79, 26 frames, 22 drawings)."
+  ]
+ },
+ {
+  "question": 4,
+  "who": "team",
+  "text": "The Gorilla has a screen time of 147 of 250 frames, about 59%. He appears in frames 54 to 122, 127 to 184, and 189 to 208.",
+  "seconds": 5.8,
+  "requests": 3,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_scene_agent: How much screen time does the Gorilla have in superman.mp4, and who is on screen in superman.mp4? -> In superman.mp4, the characters on screen are Superman and the Gorilla.\nThe Gorilla has a screen time of 147 of 250 frames (59%, 5.88 seconds), appearing in frames 54-122, 127-184, and 189-208.\nShot details for the Gorilla:\n- Shot 2 (frames 54-79): Gorilla is on screen for frames 54-79 (26 of 26 frames).\n- Shot 3 (frames 80-122): Gorilla is on screen for frames 80-122 (43 of 47 frames).\n- Shot 4 (frames 127-188): Gorilla is on screen for frames 127-184 (58 of 62 frames).\n- Shot 5 (frames 189-249): Gorilla is on screen for frames 189-208 (20 of 61 frames)."
+  ]
+ },
+ {
+  "question": 4,
+  "who": "one",
+  "text": "The Gorilla is on screen for 147 of 250 frames, which is about 59% or 5.88 seconds.",
+  "seconds": 2.5,
+  "requests": 3,
+  "status": "warning",
+  "drafts": 3,
+  "asked": []
+ },
+ {
+  "question": 5,
+  "who": "one",
+  "text": "Luo-Lang is off screen in shot 2 from frame 55 to frame 82.",
+  "seconds": 1.2,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 5,
+  "who": "team",
+  "text": "Luo-Lang is off screen from frame 55 to frame 82 in shot 2. He is on screen earlier from frame 30 to frame 54, while the bandit leader stays on screen for the rest of the shot.",
+  "seconds": 5.7,
+  "requests": 3,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_scene_agent: Who is on screen in sword-2 shot 2? -> In sword-2 shot 2 (frames 30-82):\n- Bandit leader: on screen for 53 of 53 frames (Frames 30-82)\n- Luo-Lang: on screen for 25 of 53 frames (Frames 30-54)"
+  ]
+ },
+ {
+  "question": 6,
+  "who": "team",
+  "text": "Shot 4 is the only one with Maki and without the Kukuru Unit, running at 16.0 drawings per second across frames 101 to 106.",
+  "seconds": 7.9,
+  "requests": 6,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_scene_agent: Who is on screen in each shot of jjk-1? -> In jjk-1:\n- Shot 1 (Frames 0-61): Kukuru Unit (frames 0-61) and Maki (frames 11-56).\n- Shot 2 (Frames 62-75): Kukuru Unit (frames 62-75).\n- Shot 3 (Frames 76-100): Kukuru Unit (frames 76-100) and Maki (frames 76-83, 86-90).\n- Shot 4 (Frames 101-106): Maki (frames 101-106).\n- Shot 5 (Frames 108-116): Kukuru Unit (frames 108-116).",
+   "ask_timing_agent: How many shots and frames does jjk-1 have, and what are their timings? -> jjk-1 has 5 shots and 117 frames (frames 0 to 116). \n\nShot timings:\n- Shot 1: frames 0 to 61 (62 frames). In order: threes 0-2; twos 3-4; ones 5-5; twos 6-7; ones 8-8; twos 9-10; ones 11-11; twos 12-13; ones 14-14; twos 15-18; ones 19-20; twos 21-22; ones 23-23; twos 24-25; ones 26-30; twos 31-32; ones 33-43; twos 44-45; ones 46-49; threes 50-52; twos 53-56; ones 57-59; twos 60-61\n- Shot 2: frames 62 to 75 (14 frames). In order: twos 62-75\n- Shot 3: frames 76 to 100 (25 frames). In order: twos 76-79; ones 80-81; twos 82-87; threes 88-90; twos 91-96; threes 97-99; ones 100-100\n- Shot 4: frames 101 to 106 (6 frames). In order: twos 101-104; ones 105-106\n- Shot 5: frames 107 to 116 (10 frames). In order: ones 107-107; hold 108-116",
+   "ask_timing_agent: What is the drawings per second for shot 4 of jjk-1? -> Shot 4 of jjk-1 has 16.0 drawings per second (frames 101 to 106, 6 frames, 4 drawings)."
+  ]
+ },
+ {
+  "question": 6,
+  "who": "one",
+  "text": "Shot 4 has Maki in it without the Kukuru Unit, running at 16.0 drawings per second. She is on screen from frame 101 to 106, which is 6 of 6 frames, or 100%, as she grips her weapon closely.",
+  "seconds": 2.7,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 7,
+  "who": "one",
+  "text": "Kukuru Unit is on screen during the longest hold in jjk-1, which runs from frame 108 to frame 116. During this hold, the character's face stays on a single drawing for 9 frames while the background and blood keep moving.",
+  "seconds": 2.8,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 7,
+  "who": "team",
+  "text": "During the longest hold in jjk-1, which spans frames 108 to 116, the Kukuru Unit is on screen for all 9 of those frames.",
+  "seconds": 8.7,
+  "requests": 7,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: What is the longest hold in jjk-1, and what are its start and end frames? -> The longest hold in jjk-1 is in Shot 5, spanning frames 108 to 116 (9 frames long).",
+   "ask_scene_agent: Who is on screen in jjk-1? -> In clip jjk-1:\n- Kukuru Unit: on screen for 110 of 117 frames (Frames 0-100, 108-116).\n- Maki: on screen for 65 of 117 frames (Frames 11-56, 76-83, 86-90, 101-106).",
+   "ask_scene_agent: Who is on screen from frame 108 to frame 116 in jjk-1? -> In clip jjk-1, from frame 108 to frame 116 (Shot 5, which spans frames 108 to 116), the Kukuru Unit is on screen for 9 of 10 frames (frames 108-116)."
+  ]
+ },
+ {
+  "question": 8,
+  "who": "team",
+  "text": "No, Luo-Lang is never on screen during the parts on ones, appearing only from frame 118 to frame 129 in shot 2 where the animation runs on twos.",
+  "seconds": 6.8,
+  "requests": 5,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: What is the timing of sword-1? -> The timing of sword-1:\nWhole clip: frames 0 to 155 (156 frames), 87 drawings, 13.4 drawings per second, 19% ones, 68% twos, 6% threes, 8% hold.\nShot 1 (frames 0 to 67): hold 0-5; threes 6-11; hold 12-17; ones 18-35; twos 36-37; ones 38-42; twos 43-66. (Total 67 frames: frames 0 to 66)\nShot 2 (frames 67 to 129): twos 67-94; threes 95-97; twos 98-129. (Total 63 frames: frames 67 to 129)\nShot 3 (frames 130 to 155): twos 130-149; ones 150-155. (Total 26 frames: frames 130 to 155)",
+   "ask_scene_agent: Who is on screen in sword-1 and when? -> In clip sword-1:\n- Bandit leader: on screen for frames 0-155 (156 frames total, 100%).\n  - Shot 1: frames 0-66 (67 frames).\n  - Shot 2: frames 67-129 (63 frames).\n  - Shot 3: frames 130-155 (26 frames).\n- someone else: on screen for 18 of 156 frames, 12%.\n  - Shot 2: frames 106-119 and frames 126-129.\n- Luo-Lang: on screen for 12 of 156 frames, 8%.\n  - Shot 2: frames 118-129."
+  ]
+ },
+ {
+  "question": 8,
+  "who": "one",
+  "text": "No, Luo-Lang is never on screen while the animation is on ones in sword-1. He only appears in shot 2 from frame 118 to frame 129, where the animation uses twos and threes instead of ones.",
+  "seconds": 3.5,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 9,
+  "who": "one",
+  "text": "Shot 2 is the fastest at 21.2 drawings per second, compared to 18.5 in shot 1. Superman is on screen for 4 of the 26 frames in shot 2, from frame 63 to frame 66.",
+  "seconds": 4.7,
+  "requests": 2,
+  "status": "checked",
+  "drafts": 2,
+  "asked": []
+ },
+ {
+  "question": 9,
+  "who": "team",
+  "text": "Shot 2 is the fastest at 21.2 drawings per second, running from frame 54 to frame 79. Superman is in it for 4 of its 26 frames, or about 15%, appearing from frame 63 to frame 66.",
+  "seconds": 6.8,
+  "requests": 5,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_scene_agent: How many frames of superman.mp4 is Superman in, and across which shots? -> In superman.mp4, Superman is on screen for a total of 192 of 250 frames across 5 shots:\n- Shot 1: Frames 0-53 (54 frames)\n- Shot 2: Frames 63-66 (4 frames)\n- Shot 3: Frames 80-122 (43 frames)\n- Shot 4: Frames 127-188 (62 frames)\n- Shot 5: Frames 221-249 (29 frames)",
+   "ask_timing_agent: Which shot is the fastest in superman.mp4? -> In superman.mp4, Shot 2 is the fastest shot with 21.2 drawings per second (frames 54 to 79, 26 frames, 69% ones, 31% twos)."
+  ]
+ },
+ {
+  "question": 10,
+  "who": "team",
+  "text": "While nobody is on screen from frame 83 to frame 100, the animation uses a hold, where a single drawing stays for 18 frames as the camera sweeps past the scenery. Check out frame 83 to see how the landscape holds before Luo-Lang appears at frame 101.",
+  "seconds": 19.1,
+  "requests": 17,
+  "status": "checked",
+  "drafts": 3,
+  "asked": [
+   "ask_timing_agent: What is the timing used in sword-2 from frame 83 to frame 100? -> In sword-2, from frame 83 to frame 100 (Shot 3, which spans frames 83 to 110), the timing is a hold: hold 83-100.",
+   "ask_scene_agent: Who is on screen in sword-2 from frame 83 to frame 100? -> In clip sword-2, from frame 83 to frame 100, no one is on screen. (Shot 2 ends at frame 82 and Shot 3 starts at frame 101).",
+   "ask_scene_agent: What are the exact frames for shots in sword-2? -> In sword-2, the shots have the following exact frames:\n- Shot 1: frames 0-29\n- Shot 2: frames 30-82\n- Shot 3: frames 101-110 (Note: frames 83-100 are missing/not in the scene notes)\n- Shot 4: frames 112-119 (Note: frame 111 is missing/not in the scene notes)\n- Shot 5: frames 120-154",
+   "ask_timing_agent: What are all the shots and their timing for sword-2? -> Koma's report on sword-2 gives all the shots and their timing:\n\nShot 1: frames 0 to 29 (30 frames). In order: twos 0-29\nShot 2: frames 30 to 82 (53 frames). In order: twos 30-51; threes 52-57; twos 58-59; threes 60-74; twos 75-76; ones 77-78; twos 79-82\nShot 3: frames 83 to 110 (28 frames). In order: hold 83-100; twos 101-102; ones 103-110\nShot 4: frames 111 to 119 (9 frames). In order: ones 111-113; twos 114-119\nShot 5: frames 120 to 154 (35 frames). In order: ones 120-120; twos 121-148; threes 149-151; twos 152-153; ones 154-154",
+   "ask_scene_agent: Who is on screen in sword-2 from frame 83 to frame 100? -> In clip sword-2, from frame 83 to frame 100, no one is on screen (neither Bandit leader nor Luo-Lang are present during frames 83-100).",
+   "ask_scene_agent: Who appears at frame 101 in sword-2 according to the notes? -> In clip sword-2, at frame 101 (in Shot 3), Luo-Lang appears (clearly standing in the rain). Frames 101-110."
+  ]
+ },
+ {
+  "question": 10,
+  "who": "one",
+  "text": "A hold is used while nobody is on screen from frame 83 to frame 100 in shot 3. That held drawing lets the camera sweep past the mountain smoothly before the action starts again.",
+  "seconds": 3.1,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 11,
+  "who": "one",
+  "text": "After Yuji leaves the screen at frame 84, the animation runs on twos from frame 85 to 88 and then shifts to ones for frames 89 to 90.",
+  "seconds": 2.5,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 11,
+  "who": "team",
+  "text": "After Yuji leaves the screen at frame 84, jjk-2 runs mostly on twos until frame 88 before switching to ones at frame 89. That quick jump to ones right at frame 89 makes the final movement snap into place with extra punch.",
+  "seconds": 9.7,
+  "requests": 11,
+  "status": "checked",
+  "drafts": 2,
+  "asked": [
+   "ask_timing_agent: What is the timing of jjk-2? -> The timing for jjk-2 (Shot 1, frames 0 to 90): threes 0-2; twos 3-38; ones 39-39; twos 40-67; ones 68-68; twos 69-76; ones 77-78; twos 79-88; ones 89-90. Overall clip composition: 7% ones, 90% twos, 3% threes (48 drawings total over 91 frames).",
+   "ask_scene_agent: Who is on screen in jjk-2 and when do they leave? -> In clip jjk-2:\n- Higuruma is on screen for frames 0-90 (the entire clip).\n- Yuji is on screen for frames 0-84, leaving at frame 84.",
+   "ask_timing_agent: What is the timing of jjk-2 from frame 84 onwards? -> In clip jjk-2, shot 1 runs from frame 0 to 90. From frame 84 onwards (frames 84 to 90), the timing is: twos from frame 84 to 88 (frames 84-88), and ones from frame 89 to 90 (frames 89-90).",
+   "ask_timing_agent: What is the exact timing frame by frame from 84 to 90 in jjk-2? -> In clip jjk-2, shot 1, the exact timing frame by frame from frame 84 to 90 is: frames 84-88 are on twos, and frames 89-90 are on ones. (Shot range: 0 to 90).",
+   "ask_timing_agent: What are the exact frame ranges and timing for frames 79 to 90 in jjk-2? -> In jjk-2, shot 1 (frames 0 to 90), the exact frame ranges and timing for frames 79 to 90 are:\n- twos 79-88\n- ones 89-90"
+  ]
+ },
+ {
+  "question": 12,
+  "who": "team",
+  "text": "In the slowest shot, which runs at 12.8 drawings per second in frames 80 to 126, Superman and the Gorilla get the same screen time. Both characters appear for 43 of the 47 frames, from frame 80 to frame 122.",
+  "seconds": 8.4,
+  "requests": 6,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: What are the shots and their drawings per second in superman.mp4? -> In superman.mp4:\n- Shot 1: frames 0 to 53 (54 frames), 40 drawings, 18.5 drawings per second.\n- Shot 2: frames 54 to 79 (26 frames), 22 drawings, 21.2 drawings per second.\n- Shot 3: frames 80 to 126 (47 frames), 24 drawings, 12.8 drawings per second.\n- Shot 4: frames 127 to 188 (62 frames), 35 drawings, 14.1 drawings per second.\n- Shot 5: frames 189 to 249 (61 frames), 48 drawings, 19.7 drawings per second.",
+   "ask_scene_agent: Who is on screen in superman.mp4? -> In superman.mp4, the following characters are on screen:\n- Superman: on screen for 192 of 250 frames (Frames 0-53, 63-66, 80-122, 127-188, 221-249).\n- Gorilla: on screen for 147 of 250 frames (Frames 54-122, 127-184, 189-208).",
+   "ask_scene_agent: In shot 3 of superman.mp4 (frames 80 to 126), how many frames are Superman and Gorilla on screen? -> In shot 3 of superman.mp4 (frames 80-126), Superman is on screen for 43 of 47 frames (frames 80-122). Gorilla is on screen for 43 of 47 frames (frames 80-122)."
+  ]
+ },
+ {
+  "question": 12,
+  "who": "one",
+  "text": "In shot 3, which is the slowest at 12.8 drawings per second, Superman and the Gorilla get the exact same screen time. Both characters appear for 43 of 47 frames, which is about 91%, from frame 80 to 122.",
+  "seconds": 3.2,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 13,
+  "who": "one",
+  "text": "Shot 3 opens on a hold from frame 83 to frame 100, where the camera sweeps past the rainy mountain.",
+  "seconds": 1.3,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 13,
+  "who": "team",
+  "text": "Shot 3 opens on a hold from frame 83 to frame 100, so the fight seems to hold its breath before Luo-Lang appears at frame 101.",
+  "seconds": 13.7,
+  "requests": 13,
+  "status": "checked",
+  "drafts": 3,
+  "asked": [
+   "ask_timing_agent: How many holds are there, and where in sword-2? -> In clip sword-2, there is 1 hold, located in Shot 3 (frames 83 to 110), specifically on frames 83 to 100.",
+   "ask_scene_agent: Who is on screen in sword-2? -> In sword-2, the characters on screen are:\n- Bandit leader: on screen for 118 of 155 frames (frames 0-82, 120-154).\n- Luo-Lang: on screen for 108 of 155 frames (frames 0-54, 101-110, 112-154).",
+   "ask_timing_agent: What is the full timing breakdown for sword-2? -> Full timing breakdown for sword-2 (clip frames 0 to 154, 155 frames total, 73 drawings, 11.3 drawings per second, 10% ones, 63% twos, 15% threes, 12% hold):\n- Shot 1: frames 0 to 29 (30 frames, 15 drawings, 12.0 drawings per second, 100% twos). In order: twos 0-29.\n- Shot 2: frames 30 to 82 (53 frames, 24 drawings, 10.9 drawings per second, 4% ones, 57% twos, 40% threes). In order: twos 30-51; threes 52-57; twos 58-59; threes 60-74; twos 75-76; ones 77-78; twos 79-82.\n- Shot 3: frames 83 to 110 (28 frames, 10 drawings, 8.6 drawings per second, 29% ones, 7% twos, 64% hold). In order: hold 83-100; twos 101-102; ones 103-110.\n- Shot 4: frames 111 to 119 (9 frames, 6 drawings, 16.0 drawings per second, 33% ones, 67% twos). In order: ones 111-113; twos 114-119.\n- Shot 5: frames 120 to 154 (35 frames, 18 drawings, 12.3 drawings per second, 6% ones, 86% twos, 9% threes). In order: ones 120-120; twos 121-148; threes 149-151; twos 152-153; ones 154-154.",
+   "ask_timing_agent: How many holds are there in sword-2? -> In sword-2, there is 1 hold section: Shot 3, frames 83 to 100 (18 frames).",
+   "ask_scene_agent: Who appears at frame 101 in sword-2? -> Luo-Lang appears at frame 101 in sword-2 (Clip: sword-2, Shot: 3, Frames 101-110)."
+  ]
+ },
+ {
+  "question": 14,
+  "who": "team",
+  "text": "No, the whole fight is not on twos, since jjk-2 runs at an average of 12.6 drawings per second with 90 percent of its 91 frames on twos, where each drawing stays for two frames. It shifts to ones, meaning a new drawing in every frame, at frame 39 and frame 68 for a sudden burst of faster motion.",
+  "seconds": 8.2,
+  "requests": 6,
+  "status": "checked",
+  "drafts": 2,
+  "asked": [
+   "ask_timing_agent: Is the whole fight on twos in jjk-2.mp4? -> No, the whole clip/shot in jjk-2.mp4 (frames 0 to 90) is not entirely on twos. While 90% of it is on twos, it also includes sections on ones (frames 39, 68, 77-78, 89-90) and threes (frames 0-2), spanning across frames 0 to 90.",
+   "ask_timing_agent: What are the timing details, drawings per second, and frames for jjk-2.mp4? -> jjk-2.mp4:\nWhole clip (frames 0 to 90, 91 frames): 48 drawings, 12.6 drawings per second, 7% ones, 90% twos, 3% threes.\nShot 1 (frames 0 to 90, 91 frames): 48 drawings, 12.6 drawings per second, 7% ones, 90% twos, 3% threes.\nTiming breakdown in order:\n- threes: 0-2\n- twos: 3-38\n- ones: 39-39\n- twos: 40-67\n- ones: 68-68\n- twos: 69-76\n- ones: 77-78\n- twos: 79-88\n- ones: 89-90"
+  ]
+ },
+ {
+  "question": 14,
+  "who": "one",
+  "text": "No, the whole fight is not entirely on twos, running at an average of 12.6 drawings per second with 90 percent on twos. On ones means a new drawing in every frame, and on twos means each drawing stays for two frames. The timing shifts to ones at frame 39, adding a sudden snap to the action.",
+  "seconds": 4.4,
+  "requests": 3,
+  "status": "checked",
+  "drafts": 3,
+  "asked": []
+ },
+ {
+  "question": 15,
+  "who": "one",
+  "text": "Shot 1 has the most drawings with 40 drawings at 14.3 drawings per second, beating Shot 2 which has 31 drawings. You can see it across frames 0 to 66.",
+  "seconds": 1.7,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 15,
+  "who": "team",
+  "text": "Shot 1 has the most drawings with 40 drawings across 67 frames, running at 14.3 drawings per second. It opens with a hold at frame 0 and moves into fast ones and twos, making the action feel dynamic right away.",
+  "seconds": 10.8,
+  "requests": 13,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: Which shot has the most drawings in sword-1? -> In sword-1, Shot 1 has the most drawings with 40 drawings (frames 0 to 66). For comparison, Shot 2 has 31 drawings (frames 67 to 129) and Shot 3 has 16 drawings (frames 130 to 155).",
+   "ask_scene_agent: Who is on screen in sword-1? -> In clip sword-1:\n\nWhole clip:\n- Bandit leader: on screen for 156 of 156 frames, frames 0-155.\n- someone else: on screen for 18 of 156 frames, frames 106-119, 126-129.\n- Luo-Lang: on screen for 12 of 156 frames, frames 118-129.\n\nShot 1 (frames 0-66):\n- Bandit leader: on screen for 67 of 67 frames, frames 0-66.\n\nShot 2 (frames 67-129):\n- Bandit leader: on screen for 63 of 63 frames, frames 67-129.\n- someone else: on screen for 18 of 63 frames, frames 106-119, 126-129.\n- Luo-Lang: on screen for 12 of 63 frames, frames 118-129.\n\nShot 3 (frames 130-155):\n- Bandit leader: on screen for 26 of 26 frames, frames 130-155.",
+   "ask_timing_agent: What is the drawings per second for each shot in sword-1? -> In sword-1:\n- Shot 1 (frames 0 to 67): 14.3 drawings per second\n- Shot 2 (frames 67 to 129): 11.8 drawings per second\n- Shot 3 (frames 130 to 155): 14.8 drawings per second",
+   "ask_timing_agent: What are the shots and their drawings in sword-1? -> In sword-1:\n- Shot 1: frames 0 to 66 (67 frames), 40 drawings, 14.3 drawings per second, 34% ones, 39% twos, 9% threes, 18% hold. In order: hold 0-5; threes 6-11; hold 12-17; ones 18-35; twos 36-37; ones 38-42; twos 43-66.\n- Shot 2: frames 67 to 129 (63 frames), 31 drawings, 11.8 drawings per second, 95% twos, 5% threes. In order: twos 67-94; threes 95-97; twos 98-129.\n- Shot 3: frames 130 to 155 (26 frames), 16 drawings, 14.8 drawings per second, 23% ones, 77% twos. In order: twos 130-149; ones 150-155.",
+   "ask_timing_agent: How many shots does sword-1 have? -> sword-1 has 3 shots (Shot 1: frames 0 to 66, Shot 2: frames 67 to 129, Shot 3: frames 130 to 155).",
+   "ask_timing_agent: What are the exact drawings counts for each shot in sword-1? -> In sword-1, the exact drawing counts for each shot are:\n- Shot 1 (frames 0 to 66): 40 drawings\n- Shot 2 (frames 67 to 129): 31 drawings\n- Shot 3 (frames 130 to 155): 16 drawings"
+  ]
+ },
+ {
+  "question": 16,
+  "who": "team",
+  "text": "Megumi is not in this clip, but Higuruma and Yuji are on screen.",
+  "seconds": 4.6,
+  "requests": 5,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_scene_agent: Who is on screen in jjk-2? -> In jjk-2, the characters on screen are Higuruma and Yuji:\n- Higuruma: on screen for 91 of 91 frames (frames 0-90), 100%, 3.8 seconds.\n- Yuji: on screen for 85 of 91 frames (frames 0-84), 93%, 3.55 seconds.",
+   "ask_timing_agent: How many frames does jjk-2 have? -> jjk-2 has 91 frames (frames 0 to 90), as reported in the Koma notes for jjk-2."
+  ]
+ },
+ {
+  "question": 16,
+  "who": "one",
+  "text": "Megumi is not in this clip, and only Higuruma and Yuji appear on screen. Higuruma is on screen for 91 of 91 frames, which is 100%, and Yuji is on screen for 85 of 91 frames, which is 93%.",
+  "seconds": 2.9,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 17,
+  "who": "one",
+  "text": "The Bandit leader is on screen much longer, appearing for all 156 frames of the clip, while Luo-Lang is only on screen for 12 frames, from frame 118 to frame 129.",
+  "seconds": 1.4,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 17,
+  "who": "team",
+  "text": "Bandit leader is on screen longer, staying for all 156 of 156 frames, or 100% of sword-1. Luo-Lang appears for just 12 of 156 frames, about 8%, from frame 118 to frame 129.",
+  "seconds": 9.2,
+  "requests": 5,
+  "status": "warning",
+  "drafts": 3,
+  "asked": [
+   "ask_scene_agent: Who is on screen in sword-1? -> In sword-1, the following characters are on screen:\n- Bandit leader: on screen for 156 of 156 frames (Frames 0-155).\n- someone else: on screen for 18 of 156 frames (Frames 106-119, 126-129).\n- Luo-Lang: on screen for 12 of 156 frames (Frames 118-129)."
+  ]
+ },
+ {
+  "question": 18,
+  "who": "team",
+  "text": "Maki first appears on screen at frame 11, and she is gone for good after frame 106. She is on screen for 65 of 117 frames, making up about 56% of the clip.",
+  "seconds": 10.0,
+  "requests": 9,
+  "status": "warning",
+  "drafts": 3,
+  "asked": [
+   "ask_scene_agent: Who is on screen in jjk-1 and when do they appear or disappear? -> In clip jjk-1:\n- Kukuru Unit is on screen in frames 0-100 and 108-116 (on screen for 110 of 117 frames).\n- Maki is on screen in frames 11-56, 76-83, 86-90, and 101-106 (on screen for 65 of 117 frames).",
+   "ask_timing_agent: How many frames does jjk-1 have? -> jjk-1.mp4 has 117 frames (frames 0 to 116).",
+   "ask_timing_agent: What are the shots and timing of jjk-1? -> jjk-1 spans frames 0 to 116 (117 frames total) with 5 shots:\n- Shot 1: frames 0 to 61 (62 frames). In order: threes 0-2; twos 3-4; ones 5-5; twos 6-7; ones 8-8; twos 9-10; ones 11-11; twos 12-13; ones 14-14; twos 15-18; ones 19-20; twos 21-22; ones 23-23; twos 24-25; ones 26-30; twos 31-32; ones 33-43; twos 44-45; ones 46-49; threes 50-52; twos 53-56; ones 57-59; twos 60-61\n- Shot 2: frames 62 to 75 (14 frames). In order: twos 62-75\n- Shot 3: frames 76 to 100 (25 frames). In order: twos 76-79; ones 80-81; twos 82-87; threes 88-90; twos 91-96; threes 97-99; ones 100-100\n- Shot 4: frames 101 to 106 (6 frames). In order: twos 101-104; ones 105-106\n- Shot 5: frames 107 to 116 (10 frames). In order: ones 107-107; hold 108-116"
+  ]
+ },
+ {
+  "question": 18,
+  "who": "one",
+  "text": "We first see Maki at frame 11, and she is gone for good after frame 106. She is on screen for 65 of the 117 frames, which is about 56% of the clip.",
+  "seconds": 3.4,
+  "requests": 2,
+  "status": "checked",
+  "drafts": 2,
+  "asked": []
+ },
+ {
+  "question": 19,
+  "who": "one",
+  "text": "Yes, the Kukuru Unit is on screen for all 14 frames of that shot. Running at 12.0 drawings per second, they appear from frame 62 to frame 75, which is 100 percent of the shot.",
+  "seconds": 2.0,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 19,
+  "who": "team",
+  "text": "Yes, the Kukuru Unit is on screen for all 14 frames of Shot 2 (frames 62 to 75), which is completely animated on twos. During this shot, the Kukuru Unit is seen holding a sword at its neck and reeling backward.",
+  "seconds": 14.6,
+  "requests": 15,
+  "status": "checked",
+  "drafts": 2,
+  "asked": [
+   "ask_timing_agent: What are the shots and their timing in jjk-1.mp4? -> In jjk-1.mp4, the shots and their timing are:\n- Shot 1: frames 0 to 61 (62 frames). In order: threes 0-2; twos 3-4; ones 5-5; twos 6-7; ones 8-8; twos 9-10; ones 11-11; twos 12-13; ones 14-14; twos 15-18; ones 19-20; twos 21-22; ones 23-23; twos 24-25; ones 26-30; twos 31-32; ones 33-43; twos 44-45; ones 46-49; threes 50-52; twos 53-56; ones 57-59; twos 60-61.\n- Shot 2: frames 62 to 75 (14 frames). In order: twos 62-75.\n- Shot 3: frames 76 to 100 (25 frames). In order: twos 76-79; ones 80-81; twos 82-87; threes 88-90; twos 91-96; threes 97-99; ones 100-100.\n- Shot 4: frames 101 to 106 (6 frames). In order: twos 101-104; ones 105-106.\n- Shot 5: frames 107 to 116 (10 frames). In order: ones 107-107; hold 108-116.",
+   "ask_scene_agent: Who is on screen in jjk-1.mp4? -> In jjk-1.mp4:\n- Kukuru Unit: on screen for 110 of 117 frames (Frames 0-100, 108-116).\n- Maki: on screen for 65 of 117 frames (Frames 11-56, 76-83, 86-90, 101-106).",
+   "ask_scene_agent: Who is on screen in Shot 2 of jjk-1.mp4 (frames 62 to 75)? -> In Shot 2 of jjk-1.mp4 (frames 62 to 75), Kukuru Unit is on screen for 14 of 14 frames (frames 62-75).",
+   "ask_scene_agent: What does the Kukuru Unit do in Shot 2 of jjk-1.mp4? -> In clip jjk-1.mp4, Shot 2 (frames 62-75), the Kukuru Unit does the following:\n- Frames 62-63: Kukuru Unit (clearly) holding sword at neck, looks strained\n- Frames 64-65: Kukuru Unit (clearly) holding sword to neck, looks strained\n- Frames 66-67: Kukuru Unit (clearly) reeling from strike\n- Frames 68-69: Kukuru Unit (clearly) falling backward with sword\n- Frames 70-75: Kukuru Unit (clearly) reeling back with sword",
+   "ask_scene_agent: Is Maki on screen in Shot 2 of jjk-1.mp4? -> No, Maki is not on screen in Shot 2 of jjk-1.mp4 (frames 62-75). Only the Kukuru Unit is on screen during Shot 2 (frames 62-75).",
+   "ask_scene_agent: Is the Kukuru Unit on screen in frame 62 of jjk-1.mp4? -> Yes, the Kukuru Unit is on screen in frame 62 of jjk-1.mp4. In Shot 2 (frames 62-75), the Kukuru Unit is on screen for 14 of 14 frames, specifically performing actions from frame 62 to 65 (\"holding sword at neck, looks strained\").",
+   "ask_scene_agent: Is the Kukuru Unit on screen in frame 75 of jjk-1.mp4? -> Yes, the Kukuru Unit is on screen in frame 75 of jjk-1.mp4. In Shot 2 (frames 62-75), the Kukuru Unit is on screen for all 14 frames (frames 62-75)."
+  ]
+ },
+ {
+  "question": 20,
+  "who": "team",
+  "text": "Yes, it goes on ones, meaning a new drawing in every frame, while both Yuji and Higuruma are on screen at frame 39, frame 68, and frames 77 to 78. These quick bursts of speed make their movements suddenly snap and sharpen during the trial.",
+  "seconds": 8.1,
+  "requests": 5,
+  "status": "checked",
+  "drafts": 2,
+  "asked": [
+   "ask_timing_agent: What is the timing of jjk-2? -> The timing of jjk-2 (clip frames 0 to 90, 91 frames total, 48 drawings, 12.6 drawings per second, 7% ones, 90% twos, 3% threes) across its single shot (frames 0 to 90) is in order:\n- threes: 0-2 (3 frames)\n- twos: 3-38 (36 frames)\n- ones: 39-39 (1 frame)\n- twos: 40-67 (28 frames)\n- ones: 68-68 (1 frame)\n- twos: 69-76 (8 frames)\n- ones: 77-78 (2 frames)\n- twos: 79-88 (10 frames)\n- ones: 89-90 (2 frames)",
+   "ask_scene_agent: When are Yuji and Higuruma both on screen in jjk-2? -> In clip jjk-2, shot 1, Yuji and Higuruma are both on screen in frames 0 to 84 (Higuruma is on screen for frames 0-90 and Yuji is on screen for frames 0-84)."
+  ]
+ },
+ {
+  "question": 20,
+  "who": "one",
+  "text": "Yes, it goes on ones at frames 39, 68, and 77 to 78 while both characters are on screen. On ones means a new drawing in every frame, making those impacts feel extra smooth. At frames 89 to 90 it is also on ones, but Yuji is off screen by then.",
+  "seconds": 4.6,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 21,
+  "who": "one",
+  "text": "Luo-Lang is in shot 2, which runs at 11.8 drawings per second, making it slower than shot 3 at 14.8 drawings per second. You can spot Luo-Lang starting at frame 118.",
+  "seconds": 2.6,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 21,
+  "who": "team",
+  "text": "Luo-Lang is in shot 2 of sword-1, which runs at 11.8 drawings per second, making it the slowest shot rather than the fastest one.",
+  "seconds": 3.8,
+  "requests": 4,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: What are the drawings per second of the shots in sword-1? -> In sword-1:\n- Shot 1 (frames 0 to 66): 14.3 drawings per second\n- Shot 2 (frames 67 to 129): 11.8 drawings per second\n- Shot 3 (frames 130 to 155): 14.8 drawings per second",
+   "ask_scene_agent: Which shot is Luo-Lang in in sword-1? -> In sword-1, Luo-Lang is in Shot 2 (frames 67-129), specifically appearing in frames 118-129."
+  ]
+ },
+ {
+  "question": 22,
+  "who": "team",
+  "text": "Bandit leader is on screen during the holds in sword-1, appearing from frame 0 to 5 and frame 12 to 17.",
+  "seconds": 4.8,
+  "requests": 6,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: What are the holds in sword-1? -> In sword-1, the holds are in Shot 1 (frames 0 to 66):\n- Shot 1, hold on frames 0 to 5 (6 frames)\n- Shot 1, hold on frames 12 to 17 (6 frames)",
+   "ask_scene_agent: Who is on screen in sword-1 and during which frames? -> In clip sword-1:\n- Bandit leader is on screen for frames 0-155 (Shot 1: frames 0-66; Shot 2: frames 67-129; Shot 3: frames 130-155).\n- someone else is on screen for frames 106-119 and 126-129 (all in Shot 2, frames 67-129).\n- Luo-Lang is on screen for frames 118-129 (all in Shot 2, frames 67-129).",
+   "ask_scene_agent: Who is on screen during frames 0 to 5 and 12 to 17 in sword-1? -> In clip sword-1:\n- During frames 0 to 5 (Shot 1, frames 0-66): Bandit leader is on screen (frames 0-5).\n- During frames 12 to 17 (Shot 1, frames 0-66): Bandit leader is on screen (frames 12-17)."
+  ]
+ },
+ {
+  "question": 22,
+  "who": "one",
+  "text": "The Bandit leader is on screen during the holds in frames 0 to 5 and frames 12 to 17, holding a sword ready.",
+  "seconds": 2.6,
+  "requests": 3,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ },
+ {
+  "question": 23,
+  "who": "one",
+  "text": "We can see Luo-Lang in shot 4, which has the highest animation speed at 16.0 drawings per second. He is on screen for 8 of the 9 frames in this shot, from frame 112 to frame 119.",
+  "seconds": 4.4,
+  "requests": 2,
+  "status": "checked",
+  "drafts": 2,
+  "asked": []
+ },
+ {
+  "question": 23,
+  "who": "team",
+  "text": "We can see Luo-Lang in shot 4, which is the fastest shot running at 16.0 drawings per second. He is on screen from frame 112 to frame 119, which is 8 of 8 frames, or 100%.",
+  "seconds": 20.8,
+  "requests": 12,
+  "status": "checked",
+  "drafts": 3,
+  "asked": [
+   "ask_timing_agent: What are the shots and drawings per second for sword-2? -> In clip sword-2 (frames 0 to 154, 73 drawings, 11.3 drawings per second):\n- Shot 1: frames 0 to 29 (30 frames), 15 drawings, 12.0 drawings per second\n- Shot 2: frames 30 to 82 (53 frames), 24 drawings, 10.9 drawings per second\n- Shot 3: frames 83 to 110 (28 frames), 10 drawings, 8.6 drawings per second\n- Shot 4: frames 111 to 119 (9 frames), 6 drawings, 16.0 drawings per second\n- Shot 5: frames 120 to 154 (35 frames), 18 drawings, 12.3 drawings per second",
+   "ask_scene_agent: Who is on screen in each shot of sword-2? -> In sword-2:\n- Shot 1 (Frames 0-29): Bandit leader (frames 0-29) and Luo-Lang (frames 0-29) are on screen.\n- Shot 2 (Frames 30-82): Bandit leader (frames 30-82) and Luo-Lang (frames 30-54) are on screen.\n- Shot 3 (Frames 83-111, or per notes/moments): Luo-Lang is on screen in frames 101-110 (10 of 28 frames). No other characters are on screen in this shot.\n- Shot 4 (Frames 112-119): Luo-Lang is on screen in frames 112-119 (8 of 9 frames). No other characters are on screen in this shot.\n- Shot 5 (Frames 120-154): Bandit leader (frames 120-154) and Luo-Lang (frames 120-154) are on screen.",
+   "ask_scene_agent: Who is on screen in frames 111 to 119 of sword-2? -> In clip sword-2, frames 111 to 119 (Shot 4):\n- Frame 111: No one is on screen.\n- Frames 112 to 119 (Shot 4): Luo-Lang is on screen (only a part, reaching for, catching, and holding a sword)."
+  ]
+ },
+ {
+  "question": 24,
+  "who": "team",
+  "text": "No, the Bandit leader is not on screen during the longest hold in sword-2 from frame 83 to 100, where the camera sweeps past a mountain and the sky.",
+  "seconds": 14.8,
+  "requests": 13,
+  "status": "checked",
+  "drafts": 1,
+  "asked": [
+   "ask_timing_agent: What is the longest hold in sword-2? -> In sword-2, the longest hold is in Shot 3 (frames 83 to 110), specifically from frame 83 to 100, lasting 18 frames.",
+   "ask_scene_agent: Who is on screen during the longest hold in sword-2? -> In sword-2, there are two longest holds (each lasting 6 frames):\n1. Shot 1 (frames 0-29), frames 16-21: Bandit leader (\"holding sword ready\") and Luo-Lang are on screen.\n2. Shot 2 (frames 30-82), frames 69-74: Only Bandit leader (\"holding sword high\") is on screen.",
+   "ask_timing_agent: What are the holds in sword-2? -> In sword-2.mp4, the hold is in Shot 3: frames 83 to 100 (18 frames), spanning from the start of the shot at frame 83 to frame 100 (Shot 3 runs from frame 83 to 110).",
+   "ask_scene_agent: Who is on screen from frame 83 to 100 in sword-2? -> In sword-2, no one is on screen from frame 83 to 100 (Bandit leader is on screen for frames 0-82 and 120-154, and Luo-Lang is on screen for frames 0-54, 101-110, and 112-154).",
+   "ask_scene_agent: Who is on screen in sword-2 from frame 83 to 100? -> In sword-2, from frame 83 to 100, no characters are on screen (neither Bandit leader nor Luo-Lang appear during frames 83-100)."
+  ]
+ },
+ {
+  "question": 24,
+  "who": "one",
+  "text": "No, the Bandit leader is not on screen during the longest hold. That hold runs from frame 83 to frame 100, where the camera sweeps quickly past a mountain and the sky in the rain with nobody on screen.",
+  "seconds": 3.5,
+  "requests": 1,
+  "status": "checked",
+  "drafts": 1,
+  "asked": []
+ }
+]
