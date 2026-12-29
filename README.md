@@ -6,7 +6,7 @@
 
 The trained model is on Hugging Face: [HailLRBSama/koma](https://huggingface.co/HailLRBSama/koma)
 
-![Lrb-Lens showing a Superman clip as a manga page, with a timing strip below](docs/fight.jpg)
+![Lrb-Lens showing a Superman clip as a manga page, with a timing strip and a bar for each character below](docs/fight.jpg)
 
 Animation is drawn, and artists choose how long each drawing stays on screen. A new drawing in
 every frame ("on ones") looks smooth and fast. Holding each one for two or three frames ("twos",
@@ -16,10 +16,12 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
 
 - **Redraws the video as manga** while it plays, with ink lines and dots, on the graphics chip (WebGL)
 - **Shows every drawing as a box**, as wide as the time it stays. Slide along it, or type a frame number
-- **Shows who is on screen**, with a bar for each character under the boxes and their share of the clip
-- **Answers questions** through an AI agent called Lrb, with buttons that jump to the frame he means
-- **Knows who is on screen.** Ask how much screen time a character gets, or who is there in the fastest shot
-- **Checks his numbers.** Code compares every number about a clip with the measurements before you see it
+- **Shows who is on screen**, with a bar for each character under the boxes. Press a name to jump to the next time they
+  appear
+- **Answers questions** through an AI agent called Lrb, such as why a punch feels fast or how much screen time someone
+  gets. Buttons jump to the frame he means
+- **Checks his numbers.** Code compares every number about a clip with the measurements before you see it, and the page
+  says when his first try didn't pass
 - **Three looks:** Fight page, Flashback and Shoujo petals. It works on laptops, Android and iPhone
 
 | Ask Lrb | Flashback | Shoujo petals |
