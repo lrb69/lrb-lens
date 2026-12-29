@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from lens import MODEL_FILE, tools
+from lens import MODEL_FILE, scenes, tools
 from lens.timing import analyze
 
 HERE = Path(__file__).parent
@@ -145,6 +145,18 @@ def prepare(clip):
     return ready | page_text(clip, ready)
 
 
+def who_is_there(path, ready):
+    """The bars under the timing strip: how much screen time everyone with a name gets, and when."""
+    try:
+        frames = scenes.read_notes(path, ready["frames"])
+    except tools.Problem:
+        return []  # nobody has noted who is in this clip, so the page shows no bars
+    last = ready["frames"] - 1
+    times = [scenes.screen_time(ready, frames, who, 0, last) for who in scenes.names_in(frames)
+             if who not in ("someone else", "unsure")]
+    return [{key: time[key] for key in ("who", "percent", "on_screen")} for time in times]
+
+
 def make_small(path, ready, folder):
     """Phones get a lighter copy of the video that still has more detail than their screen can show.
 
@@ -216,6 +228,7 @@ def prepare_all():
         about = {key: clip[key] for key in ("id", "label", "title", "japanese", "volume", "ask")}
         if ready:
             about["sound"] = has_sound(find_video(clip))
+            about["cast"] = who_is_there(find_video(clip), ready)
         page_clips.append(about | {key: ready[key] for key in ready if key != "made_from"})
     (SITE / "clips").mkdir(exist_ok=True)
     (SITE / "clips" / "clips.json").write_text(

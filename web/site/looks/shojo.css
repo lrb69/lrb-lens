@@ -8,6 +8,7 @@
   --japanese-font: 500 17px "Kiwi Maru", serif;
   --border: 2px; --round: 27px;
   --box: #ffd3e4; --box-on: #b8145f; --box-line: 1px solid #b8145f;
+  --who-1: #6a2a9c; --who-2: repeating-linear-gradient(135deg, #b8145f 0 2px, transparent 2px 4.5px);
   --handle: #6a2a9c; --handle-edge: #fff;
 
   button:not(.ink-switch) { border-color: #b8145f; }

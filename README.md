@@ -16,6 +16,7 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
 
 - **Redraws the video as manga** while it plays, with ink lines and dots, on the graphics chip (WebGL)
 - **Shows every drawing as a box**, as wide as the time it stays. Slide along it, or type a frame number
+- **Shows who is on screen**, with a bar for each character under the boxes and their share of the clip
 - **Answers questions** through an AI agent called Lrb, with buttons that jump to the frame he means
 - **Knows who is on screen.** Ask how much screen time a character gets, or who is there in the fastest shot
 - **Checks his numbers.** Code compares every number about a clip with the measurements before you see it

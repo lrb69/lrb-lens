@@ -57,7 +57,13 @@ function showAnswer(inside, news) {
     }));
     inside.append(jumps);
   }
-  if (news.status === "checked") inside.append(make("small", "", CHECKED[news.checked] || CHECKED.timing));
+  if (news.status === "checked") {
+    inside.append(make("small", "", CHECKED[news.checked] || CHECKED.timing));
+    if (news.failed) {                        // the claim checker sent Lrb back at least once
+      const tries = news.failed === 1 ? "Lrb's first try" : `Lrb's first ${news.failed} tries`;
+      inside.append(make("small", "", `${tries} didn't pass, so he fixed it`));
+    }
+  }
   if (news.left <= 3) {
     const left = news.left === 0 ? "That was your last question for today" : `${news.left} question${news.left === 1 ? "" : "s"} left today`;
     inside.append(make("small", "", left));

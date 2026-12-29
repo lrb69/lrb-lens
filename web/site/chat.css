@@ -70,7 +70,7 @@ body.chatting { grid-template-columns: var(--spine) minmax(0, 940px) minmax(370p
   }
   .chatting .spine-right { grid-column: 2; }
   .chatting main { display: block !important; width: 100% !important; padding: 0; }
-  body.chatting main > :not(.art, .timing), body.chatting :is(.still, .title, .captions) { display: none !important; }
+  body.chatting main > :not(.art, .timing), body.chatting :is(.still, .title, .captions, .cast) { display: none !important; }
   body.chatting .art { display: block; height: auto; }
   body.chatting .stage { width: 100%; height: calc(var(--screen, 100dvh) * 0.3); margin: 0; border: 0; aspect-ratio: auto; }
   body.chatting .stage::before, body.chatting .stage::after { display: none; }
@@ -81,8 +81,11 @@ body.chatting { grid-template-columns: var(--spine) minmax(0, 940px) minmax(370p
   .chatting .strip { flex-direction: row; gap: 6px; }
   .chatting .shot { display: block; flex: var(--frames) 0 0; }
   .chatting .shot::before { display: none; }
-  .chatting .line { width: 100%; min-width: 0; height: 26px; gap: 0.5px; }
-  .chatting .tight .line { gap: 0; }
+  .chatting .rows { width: 100%; min-width: 0; }
+  .chatting .line { height: 26px; }
+  .chatting .strip :is(.line, .bar) { gap: 0.5px; }
+  .chatting .bar { height: 4px; }
+  body.chatting .tight :is(.line, .bar) { gap: 0; }
   body.chatting .tight .line i { border-width: 1px 0 1px 1px; }   /* so 169 drawings still fit */
 
   .chat {

@@ -21,6 +21,7 @@ button:disabled { cursor: default; opacity: 0.6; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (hover: hover) {
   button:hover:not(:disabled), .links a:hover { background: var(--accent); color: var(--on-accent); }
+  .cast button:hover:not(:disabled) { background: none; color: inherit; opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
   .line i:not(.on):hover { filter: brightness(0.75); }
 }
 [aria-pressed="true"], .links .first { background: var(--accent); color: var(--on-accent); }
@@ -78,7 +79,16 @@ main { grid-column: 2; grid-row: 1; position: relative; container-type: inline-s
   content: ""; position: absolute; z-index: 1; inset: -9px auto -9px calc(var(--through, 0) * 100%); width: 8px;
   transform: translateX(-50%); border-radius: 4px; background: var(--handle); box-shadow: 0 0 0 2px var(--handle-edge);
 }
-.tight .line { gap: 1px; }
+.bar { display: flex; gap: 2px; height: 8px; margin-top: 5px; }
+.bar b { flex: 1 0 0; min-width: 0; }
+.bar b.on, .key { background: var(--who-1); }
+.bar:nth-child(odd) b.on, button:nth-child(even) > .key { background: var(--who-2); }   /* child 1 is the strip itself */
+.cast { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; }
+.cast:empty { display: none; }
+.cast button { min-height: 44px; padding: 0 10px 0 0; display: flex; align-items: center; gap: 9px; border: 0; background: none; color: inherit; text-align: left; opacity: 0.65; }
+.cast button.here { opacity: 1; }
+.key { width: 26px; height: 12px; }
+.tight :is(.line, .bar) { gap: 1px; }
 .tight .line i { border-width: 1px 0.5px; }
 .captions { display: flex; justify-content: space-between; gap: 20px; margin-top: 12px; font-variant-numeric: tabular-nums; }
 #place { white-space: nowrap; }
@@ -140,11 +150,13 @@ footer p:not(.links) a { color: inherit; }
   .message + .sound { display: none; }
   .play.message { font-size: 16px; }
 
-  .strip { flex-direction: column; gap: 5px; }
+  .strip { flex-direction: column; gap: 10px; }
   .shot { display: flex; align-items: center; gap: 10px; flex: none; }
   .shot::before { content: attr(data-name); width: 50px; font-size: 14px; white-space: nowrap; }
-  .line { width: calc((100% - 60px) * var(--share)); min-width: 18px; height: 30px; gap: 1px; }
-  .tight .line { gap: 0.5px; }
+  .rows { width: calc((100% - 60px) * var(--share)); min-width: 18px; }
+  .line { height: 30px; gap: 1px; }
+  .bar { height: 6px; margin-top: 3px; gap: 1px; }
+  .tight :is(.line, .bar) { gap: 0.5px; }
   .line i.on::after { top: -4px; bottom: -4px; }
   .captions > span:first-child { display: none; }
 

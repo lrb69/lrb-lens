@@ -43,6 +43,8 @@ function drawingAt(frame) {
   return low;
 }
 
+const isThere = (one, frame) => one.on_screen.some(([first, last]) => first <= frame && frame <= last);
+
 function showFrame(frame) {
   frame = Math.max(0, Math.min(frame, clip.frames - 1));
   shown = frame;
@@ -57,6 +59,7 @@ function showFrame(frame) {
   boxes[drawing]?.classList.remove("on");
   boxes[now].classList.add("on");
   drawing = now;
+  clip.cast.forEach((one, i) => find("cast").children[i].classList.toggle("here", isThere(one, clip.drawings[now])));
   const stays = endOf(now) - clip.drawings[now];
   find("now-word").textContent = TIMINGS[stays] ?? "held";
   find("now-detail").textContent = `This drawing stays for ${stays} frame${stays === 1 ? "" : "s"}`;
@@ -171,8 +174,15 @@ function buildStrip() {
     row.style.setProperty("--frames", end - start);
     row.style.setProperty("--share", (end - start) / longest);
     row.dataset.name = `Shot ${i + 1}`;
-    const line = document.createElement("div");
+    const rows = document.createElement("div"), line = document.createElement("div");
+    rows.className = "rows";
     line.className = "line";
+    // Under each drawing, a bar for everyone who is in it
+    const bars = clip.cast.map(() => {
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      return bar;
+    });
     clip.drawings.forEach((from, n) => {
       if (from < start || from >= end) return;
       const box = document.createElement("i");
@@ -180,13 +190,32 @@ function buildStrip() {
       box.dataset.drawing = n;
       line.append(box);
       boxes[n] = box;
+      bars.forEach((bar, who) => {
+        const part = document.createElement("b");
+        part.style.flexGrow = endOf(n) - from;
+        part.classList.toggle("on", isThere(clip.cast[who], from));
+        bar.append(part);
+      });
     });
-    row.append(line);
+    rows.append(line, ...bars);
+    row.append(rows);
     return row;
   }));
   strip.classList.toggle("tight", clip.frames > 180);
   strip.setAttribute("aria-valuemax", clip.drawings.length);
   frameBox.max = clip.frames - 1;
+}
+
+// The names under the strip. Pressing one goes to the next time they appear
+function buildCast() {
+  find("cast").replaceChildren(...clip.cast.map((one) => {
+    const button = document.createElement("button"), key = document.createElement("span");
+    key.className = "key";
+    button.append(key, `${one.who} ${one.percent}%`);
+    button.title = `On screen for ${one.percent}% of the clip. Go to the next time`;
+    button.onclick = () => goTo((one.on_screen.find(([first]) => first > shown) ?? one.on_screen[0])[0]);
+    return button;
+  }));
 }
 
 const loadPicture = (url) => new Promise((done) => {
@@ -239,6 +268,7 @@ async function choose(next) {
     if (chosen) find("clips").scrollLeft = button.offsetLeft - (find("clips").clientWidth - button.offsetWidth) / 2;
   }
   buildStrip();
+  buildCast();
   showFrame(clip.pictures[0]);
 
   const folder = `clips/${clip.id}/`;

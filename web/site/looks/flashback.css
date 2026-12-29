@@ -8,6 +8,7 @@
   --japanese-font: 800 17px "Kaisei Tokumin", serif;
   --border: 1.5px; --round: 0;
   --box: transparent; --box-on: #fff; --box-line: 1px solid #fff;
+  --who-1: #fff; --who-2: repeating-linear-gradient(135deg, #fff 0 2px, transparent 2px 4.5px);
   --handle: #fff; --handle-edge: #000;
 
   strong { font-weight: 800; }

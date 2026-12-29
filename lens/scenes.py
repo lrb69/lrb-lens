@@ -12,8 +12,13 @@ CHECKED = Path(__file__).resolve().parent.parent / "scenes" / "checked"
 
 
 def load(name):
-    """The clip, its timing report, and who is in each frame as {name: {seen, doing, expression}}."""
+    """The clip, its timing report, and who is in each frame."""
     path, report = tools.load(name)
+    return path, report, read_notes(path, report["frames"])
+
+
+def read_notes(path, count):
+    """Who is in each frame of a clip, as {name: {seen, doing, expression}}."""
     file = CHECKED / f"{path.stem}.json"
     if not file.exists():
         raise tools.Problem(f"Nobody has noted who is on screen in {path.name}, so only its timing is known.")
@@ -22,9 +27,9 @@ def load(name):
     for drawing in (d for shot in shots if shot["checked"] for d in shot["drawings"]):
         people = {p["who"]: {k: p[k] for k in ("seen", "doing", "expression")} for p in drawing["people"]}
         frames.update(dict.fromkeys(range(drawing["start_frame"], drawing["end_frame"] + 1), people))
-    if sorted(frames) != list(range(report["frames"])):
+    if sorted(frames) != list(range(count)):
         raise tools.Problem(f"The notes on who is on screen in {path.name} are not finished or don't fit this video.")
-    return path, report, [frames[f] for f in range(report["frames"])]
+    return [frames[f] for f in range(count)]
 
 
 def names_in(frames):

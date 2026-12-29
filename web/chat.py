@@ -182,7 +182,7 @@ class Lrb:
         chat.on_reply = lambda: counting.append(asyncio.create_task(asyncio.to_thread(limits.count_gemini)))
         try:
             reply = await chat.ask(question, on_step, lambda seconds: tell({"wait": seconds}))
-            tell({"answer": with_full_names(reply.text), "plain": reply.text, "status": label_for(reply), "checked": checked_by(reply),
+            tell({"answer": with_full_names(reply.text), "plain": reply.text, "status": label_for(reply), "checked": checked_by(reply), "failed": len(reply.drafts) - 1,
                   "number": main_number(reply), "jumps": find_jumps(reply, clip)})
             if not LIVE:  # never on the live site, where chats belong to visitors
                 print(f"\n{clip}: {question}\n  {reply.text}  [{label_for(reply)}]", flush=True)

@@ -7,6 +7,7 @@
   --japanese-font: 900 17px "Noto Sans JP", sans-serif;
   --border: 4px; --round: 0;
   --box: #fff; --box-on: #e60023; --box-line: 0;
+  --who-1: #e60023; --who-2: repeating-linear-gradient(135deg, #fff 0 2px, transparent 2px 4.5px);
   --handle: #e60023; --handle-edge: #fff;
   --edge: calc(32 * var(--u));
 
