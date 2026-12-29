@@ -60,9 +60,9 @@ A question from the website (FastAPI) or the terminal
 | **Website** (`web/`) | A FastAPI server, with a page in plain HTML, CSS and JavaScript |
 
 **On the live site**, Koma has already measured our own clips on my computer, and only visitors' uploads are measured
-there. A light version of Koma does that with NumPy, so the server on Vercel needs no PyTorch. It has the finished reports, and Redis counts the questions. On the website, Koma's report and
-the scene notes are sent along with each question, so the agent only needs the tools to look at a picture or at
-another clip.
+there. A light version of Koma does that with NumPy, so the server on Vercel needs no PyTorch. Redis counts the questions
+and uploads. Koma's report and the scene notes are sent along with each question, so the agent only needs the tools to look
+at a picture or at another clip.
 
 ## Koma, the timing model
 
@@ -259,8 +259,8 @@ With Google less busy, one live answer took 1.2 seconds. These are single tries,
 
 ## Keeping it safe
 
-The Gemini key stays on the server, and the build stops if a key is found in the files to publish. Visitors get 10 questions a day, and the whole site stops at 450
-Gemini calls, so the free limit can't be used up. Suggested questions have saved answers that cost nothing.
+The Gemini key stays on the server, and the build stops if a key is found in the files to publish. Visitors get 10
+questions a day, and the whole site stops at 450 Gemini calls, so the free limit can't be used up. Suggested questions have saved answers that cost nothing.
 
 A copy of the site was attacked on purpose before publishing. Fifteen questions that failed on purpose used 45 Gemini
 calls without counting once, so now they count. Broken requests are refused, and Lrb's answers are signed so
@@ -273,13 +273,14 @@ in one office share it.
   painting counts as a hold. In one clip that lasts 18 frames.
 - Koma learned from few clips. The main version has been tested on only one clip from a
   completely new show.
-- Fire, smoke or other effects moving behind a still character often count as new drawings by mistake.
+- Fire, smoke or other effects moving behind a still character often count as new drawings by mistake. Koma for fire is
+  much better at this, but far from perfect, and a little worse on ordinary scenes.
 - It misses some new drawings in dark, fast fights and during quick camera moves.
 - Koma measures change and does not recognise objects or characters. Who is on screen is only known for the five clips
   on the website, because every new clip needs names, a pass by Gemini and a person to check it.
 - Shot cuts are found by hand-tuned rules. They found about 92% of 900 test cuts that I made by joining clips.
-- It expects animation at 24 frames per second. Copies at 30 or 60 are converted back, and clips can
-  be up to 2 minutes long.
+- It expects animation at 24 frames per second. Copies at 30 or 60 are converted back. Uploads to
+  the website can be up to 10 seconds long, and clips on your own computer up to 2 minutes.
 - The claim checker covers timing, frame numbers and screen time. It can't check anything else the agent says, such as
   what a character is doing.
 - The agent was tested on 41 questions, and later on 24 more, all written by the people who made it. That is a small test.
@@ -310,7 +311,7 @@ lrb-lens/
 ├── training/       label clips, train Koma and score it
 ├── tests/          tests for the checker, the agent, the tools, and one agent against a team
 ├── models/         the trained models
-├── data/           my hand-made labels, and the AI ones for new_fight.mp4
+├── data/           the labels: labels.csv and ai_labels.csv for training, test_labels.csv for the 4 new test clips
 ├── docs/           the pictures on this page
 └── archive/        my first attempt, which scored 65.7%
 ```
@@ -343,7 +344,8 @@ GEMINI_API_KEY=your-key-here
 | `python -m web.build` | Make a `live` folder for Vercel, with only the files the live site needs |
 
 **To put it online:** run the build, then `vercel deploy --prod` inside `live`. The Vercel project needs
-`GEMINI_API_KEY` and an Upstash Redis database. Without the database, only the suggested questions work.
+`GEMINI_API_KEY` and an Upstash Redis database. Without the database, only the suggested questions work. For uploads over
+4 MB, add a private Vercel Blob store with a read-write token.
 
 **The terminal:** put your clips in a folder called `clips`.
 
@@ -367,6 +369,11 @@ Ideas on pan correction and cadence came from studying
 [AnimeCadence](https://github.com/tazmannner/ComfyUI-H3-AnimeCadence),
 [Ai_Anime_True_60fps](https://github.com/Godzilla9199/Ai_Anime_True_60fps) and
 [Chen and Zwicker, 2022](https://arxiv.org/abs/2111.12792). No code was copied from them.
+
+## Licence
+
+The code and both versions of Koma are under the [MIT licence](LICENSE). The anime clips and pictures are not mine, so the
+licence doesn't cover them.
 
 ## Credits and note
 
