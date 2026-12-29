@@ -1,0 +1,63 @@
+/* The line that says what the site is, and the tour that shows how it works. */
+.what { display: flex; align-items: center; gap: 12px 20px; margin: 20px var(--edge) 0; }
+[data-look="fight"] .what { padding-right: calc(230 * var(--u)); }   /* clear of the button above */
+.what p { font-size: 20px; line-height: 1.3; text-wrap: balance; }
+.what strong { color: var(--accent); }
+.what button {
+  flex: none; min-height: 62px; padding: 0 26px 0 18px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: var(--accent); color: var(--on-accent); font-size: 22px;
+}
+.what svg { flex: none; width: 34px; fill: var(--on-accent); }
+.what path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; }
+.what .dot { fill: var(--accent); }
+@media (hover: hover) { .what button:hover { filter: brightness(0.88); } }
+
+.invite {
+  position: fixed; z-index: 8; right: calc(max(0px, (100vw - 1400px) / 2 - var(--spine)) + var(--spine) + 24px); bottom: 8px;
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 20px;
+  background: var(--button); color: var(--ink); border: var(--border) solid var(--ink); border-radius: var(--round);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+}
+.invite p { margin-right: 6px; }
+.invite button { min-height: 44px; padding: 0 16px; }
+.ask-lrb:not(.spare) ~ .invite { bottom: 84px; }      /* clear of the Ask button, once that shows */
+.chatting .invite, .touring .invite, [hidden] { display: none !important; }
+#invite-yes, #card-next { background: var(--accent); color: var(--on-accent); }
+
+/* The shade has a hole in it, so the part being explained can still be pressed */
+.shade { position: fixed; z-index: 20; inset: 0; background: rgb(0 0 0 / 0.72); }
+.ring { position: fixed; z-index: 21; pointer-events: none; border: 4px solid var(--accent); border-radius: calc(var(--round) / 2); box-shadow: 0 0 0 2px #fff; }
+.card {
+  position: fixed; z-index: 22; width: min(420px, 100vw - 24px); max-height: calc(100vh - 24px); overflow-y: auto; padding: 18px 20px 16px;
+  background: var(--button); color: var(--ink); border: var(--border) solid var(--ink); border-radius: var(--round); box-shadow: 0 8px 30px rgb(0 0 0 / 0.5);
+}
+.card h2 { font: var(--title-font); font-size: 26px; line-height: 1.2; margin-bottom: 6px; }
+.card p { font-size: 17px; line-height: 1.42; }
+.card-buttons { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.card-buttons button { min-height: 44px; padding: 0 16px; }
+#card-place { margin-right: auto; font-size: 15px; white-space: nowrap; }
+#card-skip { border-color: transparent !important; background: none; text-decoration: underline; text-underline-offset: 4px; padding: 0 8px; }
+@media (hover: hover) { #card-skip:hover { color: var(--accent); } }      /* other buttons turn white, which would vanish here */
+
+/* Ones, twos and threes as boxes. Each row is the same 6 frames */
+.counts { display: grid; gap: 6px; margin-top: 12px; }
+.counts div { display: grid; grid-template-columns: 58px repeat(6, 1fr); gap: 3px; align-items: center; font-size: 15px; }
+.counts i { height: 22px; background: var(--accent); }
+
+@media (max-width: 980px) {
+  .what { flex-direction: column-reverse; align-items: stretch; margin-top: 16px; }
+  :is([data-look="fight"], [data-look="shojo"]) .what { margin: 0 14px; padding-right: 0; }
+  .what p { font-size: 18px; }
+  .what button { min-height: 56px; font-size: 20px; }
+  .ask-lrb ~ .invite { left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); padding: 10px 10px 10px 16px; gap: 6px; }
+  .invite p { flex: 1; margin: 0; line-height: 1.25; }
+  .invite button { padding: 0 12px; }
+}
+@media (max-height: 700px) and (max-width: 980px) {      /* small phones */
+  .card { padding: 10px 14px; }
+  .card h2 { font-size: 20px; margin-bottom: 2px; }
+  .card p { font-size: 15px; line-height: 1.3; }
+  .card-buttons { margin-top: 8px; }
+  .counts { margin-top: 8px; gap: 4px; }
+  .counts i { height: 14px; }
+}

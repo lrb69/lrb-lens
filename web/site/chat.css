@@ -1,0 +1,194 @@
+/* The chat with Lrb. The first part is shared, and then each look adds its own bubbles. */
+.ask-lrb {
+  position: fixed; z-index: 7; bottom: 20px; min-height: 54px; padding: 0 26px; font-size: 18px;
+  right: calc(max(0px, (100vw - 1400px) / 2 - var(--spine)) + var(--spine) + 24px);
+  background: var(--accent); color: var(--on-accent);
+}
+.chatting :is(.ask-lrb, .ask-here), .chat[hidden] { display: none; }
+@media (min-width: 981px) { .ask-lrb.spare { display: none; } }
+.ask-here { min-height: 54px; padding: 0 24px; border-width: 2px; border-radius: 27px; font-size: 19px; white-space: nowrap; }
+
+body.chatting { grid-template-columns: var(--spine) minmax(0, 940px) minmax(370px, 480px) var(--spine); }
+.chatting .spine-right { grid-column: 4; }
+.chat {
+  grid-column: 3; grid-row: 1; position: sticky; top: 14px; height: calc(100vh - 28px); margin: 14px 0;
+  display: flex; flex-direction: column; gap: 14px; padding: 20px; isolation: isolate;
+}
+.chat header { display: flex; justify-content: space-between; align-items: center; }
+.chat h2 { font: var(--title-font); font-size: 32px; line-height: 1.2; }
+.close { width: 46px; min-height: 46px; padding: 0; display: grid; place-items: center; }
+.close svg { width: 18px; stroke: currentColor; stroke-width: 3; }
+
+.log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; }
+.log > :first-child { margin-top: auto; }           /* a short chat sits at the bottom */
+.message { max-width: 90%; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.mine { align-self: flex-end; }
+.lrb { align-self: flex-start; }
+.message p { white-space: pre-line; }
+.message strong { font-weight: inherit; }
+.message small { display: block; margin-top: 8px; font-size: 14px; opacity: 0.8; }
+.now-about { align-self: center; font-size: 15px; opacity: 0.8; }
+.thinking p { animation: thinking 1.4s ease-in-out infinite alternate; }
+@keyframes thinking { to { opacity: 0.45; } }
+
+.jumps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.jump { min-height: 38px; padding: 0 14px; font-size: 16px; display: flex; align-items: center; gap: 8px; text-align: left; }
+.jump::before { content: ""; flex: none; width: 9px; height: 11px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.ideas { display: flex; flex-wrap: wrap; gap: 8px; }
+.ideas:empty { display: none; }
+.idea { min-height: 42px; padding: 0 14px; font-size: 16px; }
+#ask-form { display: flex; gap: 8px; }
+#ask-box {
+  flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: var(--border) solid var(--ink); border-radius: var(--round);
+  background: var(--button); color: var(--ink); font: inherit;
+}
+#ask-box::placeholder { color: inherit; opacity: 0.65; }
+#ask-send { min-height: 50px; background: var(--accent); color: var(--on-accent); }
+
+/* With the chat open, the page beside it keeps only the video, the strip and the buttons */
+@media (min-width: 981px) {
+  body.chatting :is(.still, .what, .question, .answer, .captions > :first-child) { display: none !important; }
+  body.chatting .captions { justify-content: flex-end; }
+  body.chatting .art { display: block; height: auto; }
+  body.chatting .stage { position: relative; left: auto; width: auto; height: auto; aspect-ratio: 16 / 9; }
+  body.chatting footer { grid-template-columns: 1fr; }
+}
+
+/* ---------- Phones: the video on top, the chat below it ---------- */
+@media (max-width: 980px) {
+  .ask-here { display: none; }
+  .ask-lrb {
+    left: 0; right: 0; bottom: 0; width: 100%; min-height: 58px; border-radius: 0; border-width: 0;
+    border-top: var(--border) solid var(--paper-edge); padding-bottom: env(safe-area-inset-bottom);
+  }
+  footer { margin-bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
+
+  body.chatting {
+    position: fixed; top: var(--pushed, 0px); left: 0; right: 0;     /* so the page behind can't scroll */
+    height: var(--screen, 100dvh); overflow: hidden;
+    grid-template-columns: 1fr 1.5fr; grid-template-rows: 48px auto minmax(0, 1fr);
+  }
+  .chatting .spine-right { grid-column: 2; }
+  .chatting main { display: block !important; width: 100% !important; padding: 0; }
+  body.chatting main > :not(.art, .timing), body.chatting :is(.still, .title, .captions, .cast) { display: none !important; }
+  body.chatting .art { display: block; height: auto; }
+  body.chatting .stage { width: 100%; height: calc(var(--screen, 100dvh) * 0.3); margin: 0; border: 0; aspect-ratio: auto; }
+  body.chatting .stage::before, body.chatting .stage::after { display: none; }
+  body.chatting #screen { border: 0; border-radius: 0; }
+  .chatting .controls { flex-direction: row-reverse !important; }
+  .chatting .sound:disabled { margin: 0 !important; }
+  body.chatting .timing { margin: 0; padding: 8px 14px; }
+  .chatting .strip { flex-direction: row; gap: 6px; }
+  .chatting .shot { display: block; flex: var(--frames) 0 0; }
+  .chatting .shot::before { display: none; }
+  .chatting .rows { width: 100%; min-width: 0; }
+  .chatting .line { height: 26px; }
+  .chatting .strip :is(.line, .bar) { gap: 0.5px; }
+  .chatting .bar { height: 4px; }
+  body.chatting .tight :is(.line, .bar) { gap: 0; }
+  body.chatting .tight .line i { border-width: 1px 0 1px 1px; }   /* so 169 drawings still fit */
+
+  .chat {
+    grid-column: 1 / 3; grid-row: 3; position: static; height: auto; margin: 0 auto; width: min(100%, 640px);
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); gap: 10px;
+  }
+  .chat header { position: absolute; z-index: 8; top: 58px; right: 12px; }
+  .chat h2 { display: none; }
+  .short.chatting :is(main, .ideas) { display: none !important; }
+  .short.chatting .log { padding-right: 58px; }      /* keeps messages clear of the close button */
+  .ideas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; }
+  .idea { flex: none; }
+  #ask-box { font-size: 16px; }
+}
+
+/* ---------- Fight page: slanted boxes on dots ---------- */
+[data-look="fight"] {
+  --paper-edge: #fff;
+  .ask-lrb { background: #e60023; color: #fff; border-color: #0b0b0b; }
+  .ask-here { background: #0b0b0b; color: #fff; border-color: #fff !important; }
+  .chat h2 { background: #fff; padding: 0 10px; margin-left: 14px; text-transform: none; }
+  .close { background: #0b0b0b; color: #fff; }
+  .chat::before, .chat::after { content: ""; position: absolute; z-index: -2; inset: 0; background: #0b0b0b; clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%); }
+  .chat::after { z-index: -1; inset: 6px 6px 6px 7px; background: radial-gradient(#c4c4c4 1.3px, transparent 1.6px) 0 0 / 9px 9px #fff; }
+  .log { padding: 4px 12px; }
+  /* The slant is the same however long the message is, so the words always stay inside */
+  .message { --fill: #fff; position: relative; isolation: isolate; padding: 14px 32px; flex: none; }
+  .message::before, .message::after { content: ""; position: absolute; z-index: -1; inset: 0; background: #0b0b0b; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+  .message::after { inset: 4px 5px; background: var(--fill); }
+  .mine { --fill: #0b0b0b; color: #fff; }
+  .message strong { font: var(--title-font); font-size: 27px; line-height: 1; color: #d4001f; white-space: nowrap; }
+  .jump { border: 0; background: #e60023; color: #fff; }
+  .idea { border-width: 3px; }
+  .now-about { background: #fff; padding: 0 10px; opacity: 1; }
+  #ask-send { background: #e60023; color: #fff; }
+  @media (hover: hover) { .jump:hover:not(:disabled), #ask-send:hover:not(:disabled), .ask-lrb:hover { background: #0b0b0b; color: #fff; } }
+  @media (min-width: 981px) {
+    body.chatting .stage { margin: 0 var(--edge); clip-path: none; border: 6px solid #0b0b0b; }
+    body.chatting .started #screen { inset: 0; max-width: 100%; }
+    body.chatting .art::after { content: none; }
+    body.chatting .now { width: auto; margin-right: var(--edge); }
+    body.chatting .clips { position: static; margin: 16px var(--edge) 0; }
+    body.chatting .clips button { flex: 1 1 0; }
+  }
+  @media (max-width: 980px) {
+    .chat { background: radial-gradient(#c4c4c4 1.3px, transparent 1.6px) 0 0 / 9px 9px #fff; }
+    .chat::before, .chat::after { content: none; }
+    .close { box-shadow: 0 0 0 3px #fff; }
+    body.chatting .timing { background: #0b0b0b; }
+    body.chatting .tight .line { gap: 0.6px; }
+  }
+}
+
+/* ---------- Flashback: like subtitles, with no boxes ---------- */
+[data-look="flashback"] {
+  --paper-edge: #000;
+  .ask-lrb { border-color: #000; box-shadow: 0 0 0 1.5px #fff; }
+  .ask-here { position: absolute; right: 0; bottom: calc(100% + 10px); background: #fff; color: #000; }
+  .chat { border-left: 1.5px solid #6e6e6e; padding: 14px 20px 20px 30px; }
+  .chat h2 { font-size: 27px; }
+  .close, .jump, .idea { border-color: #fff; }
+  .close { border-radius: 50%; }
+  .log { gap: 8px; }
+  .message { max-width: 100%; align-self: flex-start; }
+  .mine { color: #b9b9b9; margin-top: 18px; }
+  .lrb { font-weight: 800; font-size: 21px; }
+  .lrb small, .thinking, .problem { font-weight: 500; color: #cfcfcf; }
+  .jump { font-weight: 500; }
+  @media (min-width: 981px) {
+    body.chatting .facts { display: block; }
+    body.chatting .now { border: 0; padding: 0; }
+  }
+  @media (max-width: 980px) {
+    .chat { border: 0; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); }
+    .lrb { font-size: 19px; }
+  }
+}
+
+/* ---------- Shoujo petals: round bubbles ---------- */
+[data-look="shojo"] {
+  --paper-edge: #fff;
+  .ask-lrb { border-color: #fff; }
+  .controls .ask-here { background: #6a2a9c; }
+  .chat { background: #fff7fa; border: 2px solid #b8145f; border-radius: 34px; padding: 18px 24px 24px; }
+  .chat h2 { color: #b8145f; }
+  .close { border-radius: 50%; background: #b8145f; border-color: #fff; color: #fff; }
+  .message { font-size: 17px; line-height: 1.5; padding: 12px 20px; border-radius: 28px 28px 28px 6px; border: 2px solid #5a0f3c; background: #fff; }
+  .mine { border-color: #b8145f; border-radius: 26px 26px 6px 26px; background: #b8145f; color: #fff; }
+  .jump { border-color: #6a2a9c !important; background: #6a2a9c; color: #fff; }
+  .idea { border-radius: 21px; }
+  @media (min-width: 981px) {
+    body.chatting .art::after { content: none; }
+    body.chatting .stage { margin: 0 0 calc(130 * var(--u)) var(--edge); }
+    body.chatting .stage::before, body.chatting .stage::after { content: ""; position: absolute; z-index: 2; width: 84px; height: 84px; background: url(looks/flower-white.svg) 0 0 / 100%; pointer-events: none; }
+    body.chatting .stage::before { right: -14px; top: -10px; }
+    body.chatting .stage::after { left: -14px; bottom: -36px; }
+    body.chatting .title { left: 0; right: 0; top: calc(100% + 14px); text-align: center; }
+    body.chatting .timing { padding-top: 24px; padding-right: 0; }
+    body.chatting :is(.now, footer) { margin-right: 0; }
+    body.chatting .chat { margin-left: 20px; }
+  }
+  @media (max-width: 980px) {
+    .chat { background: none; border: 0; border-radius: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .thinking p { animation: none; } }

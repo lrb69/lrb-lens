@@ -22,6 +22,8 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
   gets. Buttons jump to the frame he means
 - **Checks his numbers.** Code compares every number about a clip with the measurements before you see it, and the page
   says when his first try didn't pass
+- **Explains itself.** A short, skippable tour shows what each part does. I added it after the first person to try the
+  site found it overwhelming
 - **Three looks:** Fight page, Flashback and Shoujo petals. It works on laptops, Android and iPhone
 
 | Ask Lrb | Flashback | Shoujo petals |
