@@ -132,7 +132,8 @@ same answer as PyTorch on all 3,862 frame pairs I compared.
 - **Big files.** Vercel's free plan can't send more than 4.5 MB to a server. A clip over 4 MB goes into a private Vercel Blob
   store first, with a signed pass that is only good for that one file for 10 minutes. The server fetches it, deletes it, and
   then measures it. If a visitor cancels halfway, Vercel deletes it within a day
-- **Limits.** 2 clips a day for each visitor, 40 for the whole site, and 15 of those over 4 MB, which keeps it free to run
+- **Limits.** 2 clips a day for each visitor, 40 for the whole site, and 15 of those over 4 MB, which keeps it free to run.
+  A clip over 4 MB counts even if it fails, so one visitor can't use up all 15
 - **Lrb and uploads.** Gemini never gets the video. Lrb gets only Koma's report, which the server signed so that nobody can
   change it, and the claim checker works as usual. He can't say who is in an uploaded clip
 - **The name.** The anime's name is looked up on AniList, which corrects small typos and gives the official Japanese title
@@ -264,7 +265,8 @@ questions a day, and the whole site stops at 450 Gemini calls, so the free limit
 
 A copy of the site was attacked on purpose before publishing. Fifteen questions that failed on purpose used 45 Gemini
 calls without counting once, so now they count. Broken requests are refused, and Lrb's answers are signed so
-that nobody can fake the chat history. The limit goes by internet address, so a VPN gets around it, and people
+that nobody can fake the chat history. After uploads were added, a second round of attacks found that an answer from Lrb
+could pass as a report from Koma, so each now has its own kind of signature. The limit goes by internet address, so a VPN gets around it, and people
 in one office share it.
 
 ## Limits

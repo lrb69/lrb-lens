@@ -1,6 +1,8 @@
-"""A secret that only this server knows. It signs Lrb's answers, and helps scramble visitors' addresses."""
+"""A secret that only this server knows. It signs Lrb's answers and Koma's reports, and helps scramble visitors'
+addresses."""
 import hashlib
 import hmac
+import json
 import os
 import secrets
 from pathlib import Path
@@ -31,9 +33,24 @@ def scramble(*words):
 
 
 def sign(question, answer):
-    return scramble("answer", question, answer)
+    # As a JSON list, so it is always clear where the question ends and the answer starts
+    return scramble("answer", json.dumps([question, answer]))
 
 
 def is_ours(question, answer, signature):
     """False if Lrb never gave this answer, or if someone has changed it."""
-    return hmac.compare_digest(sign(question, answer).encode(), str(signature).encode("utf-8", "ignore"))
+    return same(sign(question, answer), signature)
+
+
+def sign_report(report):
+    """Koma's report on an uploaded clip. It has a label of its own, so an answer from Lrb can never pass as a report."""
+    return scramble("koma report", report)
+
+
+def is_our_report(report, signature):
+    """False unless this server measured exactly this."""
+    return same(sign_report(report), signature)
+
+
+def same(expected, signature):
+    return hmac.compare_digest(expected.encode(), str(signature).encode("utf-8", "ignore"))

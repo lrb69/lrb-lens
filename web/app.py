@@ -16,7 +16,7 @@ from web import limits, storage, titles, upload
 from web.chat import Lrb, read_question, read_saved_answers, tidy
 from web.prepare import HERE
 from web.settings import LIVE
-from web.signing import sign
+from web.signing import sign, sign_report
 
 BIGGEST_REQUEST = 40_000  # bytes, plenty for a question and the chat so far
 SECONDS_TO_SEND = 15      # a question that arrives more slowly than this is dropped
@@ -172,8 +172,8 @@ async def fetch_stored(request, visitor):
     try:
         return await asyncio.to_thread(storage.take_out, name, upload.BIGGEST)
     except Exception as error:
+        # Not given back. The site's 15 big uploads a day would run out if one visitor could keep trying
         print(f"Could not fetch a stored clip: {error!r}", flush=True)
-        await asyncio.to_thread(limits.give_upload_back, visitor)
         raise HTTPException(502) from None
 
 
@@ -181,9 +181,9 @@ async def fetch_stored(request, visitor):
 async def measure(request: Request, fire: bool = False, anime: str = ""):
     """A visitor's own clip. Koma's progress comes back in pieces, one per line, and then the timing."""
     # Asking for a video type stops other websites from sending clips here through a visitor's browser
-    visitor, free, left = address_of(request), is_owner(request), None
+    visitor, free, left, big = address_of(request), is_owner(request), None, False
     if request.headers.get("content-type", "").startswith("application/json"):
-        data = await fetch_stored(request, visitor)  # already counted, when they asked where to send it
+        data, big = await fetch_stored(request, visitor), True  # already counted, when they asked where to send it
     elif not upload.is_video(request.headers.get("content-type", "")):
         raise HTTPException(400)
     else:
@@ -198,13 +198,11 @@ async def measure(request: Request, fire: bool = False, anime: str = ""):
                 await asyncio.to_thread(limits.give_upload_back, visitor)
             raise HTTPException(400) from None
 
-    # Looked up while Koma works, so it takes no extra time
-    looking = asyncio.create_task(asyncio.to_thread(titles.look_up, tidy(anime)[:titles.LONGEST]))
-
     async def lines():
         news, loop, stop = asyncio.Queue(), asyncio.get_running_loop(), threading.Event()
 
         steps = []  # how far it got
+        looking, heard = None, 0
 
         def tell(one):
             steps.append(one)
@@ -224,10 +222,18 @@ async def measure(request: Request, fire: bool = False, anime: str = ""):
         try:
             while True:
                 one = await news.get()
+                heard += 1
                 if one.pop("give_back", False) and not free:
-                    await asyncio.to_thread(limits.give_upload_back, visitor)
+                    if big:  # its place in the site's 15 a day is gone, so it counts for this visitor too
+                        one["problem"] += " Clips over 4 MB count even when they don't work."
+                    else:
+                        await asyncio.to_thread(limits.give_upload_back, visitor)
+                # The name is looked up while Koma works, but only once the upload can't be given back any more.
+                # So junk files never reach AniList, and nobody can cause more than 2 lookups a day
+                if looking is None and ("clip" in one or ("done" in one and heard >= 3)):
+                    looking = asyncio.create_task(asyncio.to_thread(titles.look_up, tidy(anime)[:titles.LONGEST]))
                 if "clip" in one:
-                    one["clip"]["signature"] = sign(upload.REPORT, one["clip"]["report"])  # so nobody can change it
+                    one["clip"]["signature"] = sign_report(one["clip"]["report"])  # so nobody can change it
                     one["clip"]["anime"], one["clip"]["japanese"] = await looking
                     if left is not None:
                         one["left"] = left

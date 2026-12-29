@@ -27,7 +27,6 @@ STRAIGHT = 4_000_000  # bigger clips go through web/storage.py on the live site,
 LONGEST = 10         # seconds
 SHORTEST = 12        # frames. Koma looks at a few neighbours of every frame
 MOST_TIME = 200      # seconds of work, well inside the 300 that Vercel allows
-REPORT = "clip report"  # signed together with every report
 one_at_a_time = threading.Semaphore(2)
 
 WRONG_KIND = "That file isn't an .mp4 or .webm video. Save it as an .mp4 and try again."

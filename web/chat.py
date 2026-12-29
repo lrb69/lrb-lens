@@ -17,8 +17,7 @@ from server import mcp
 from web import limits
 from web.prepare import HERE, VIDEOS, find_video
 from web.settings import LIVE
-from web.signing import is_ours
-from web.upload import REPORT
+from web.signing import is_our_report, is_ours
 
 CLIPS = {clip["id"]: clip for clip in json.loads((HERE / "clips.json").read_text(encoding="utf-8"))}
 ANSWERS = HERE / "answers.json"  # made by web/save_answers.py
@@ -108,7 +107,7 @@ def read_question(body):
 
 def read_visitors_clip(sent):
     """Koma's report on a clip that was uploaded. It must be exactly what this server measured."""
-    if not is_ours(REPORT, sent["report"], sent["report_signature"]):
+    if not is_our_report(sent["report"], sent["report_signature"]):
         raise ValueError("This report wasn't made here.")
     title = re.sub(r"[^\w\s:;.,!?'&()/+-]|[\r\n_]", " ", tidy(sent.get("title") or ""))[:LONGEST_TITLE].strip()
     return {"report": json.loads(sent["report"]), "title": title}
