@@ -64,7 +64,7 @@
   .clips [aria-pressed="true"] span { background: #e60023; color: #fff; }
 
   footer { margin: 34px var(--edge) 32px; padding: 30px 34px; background: #0b0b0b; color: #fff; }
-  .links a { border-color: #fff; background: #fff; }
+  .links a { border-color: #fff; }
   .links .first { border-color: #e60023; background: #e60023; }
 
   @media (max-width: 980px) {
