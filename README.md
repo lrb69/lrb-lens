@@ -7,7 +7,7 @@
 The trained model, Koma, is on Hugging Face in two versions, one for most clips and one for fire and smoke:
 [HailLRBSama/koma](https://huggingface.co/HailLRBSama/koma)
 
-![Lrb-Lens showing a Superman clip as a manga page, with a timing strip and a bar for each character below](docs/fight.jpg)
+![Lrb-Lens showing a Superman clip as a manga page, with a timing strip and a bar for each character below](docs/fight-page.jpg)
 
 Animation is drawn, and artists choose how long each drawing stays on screen. A new drawing in
 every frame ("on ones") looks smooth and fast. Holding each one for two or three frames ("twos",
@@ -30,11 +30,11 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
 
 | Ask Lrb | Try your own clip |
 |---|---|
-| ![The chat, answering which shot moves fastest](docs/chat.jpg) | ![The upload box, with Koma halfway through measuring a clip](docs/upload.jpg) |
+| ![The chat, answering which shot moves fastest](docs/chat-page.jpg) | ![The upload box, with Koma halfway through measuring a clip](docs/upload.jpg) |
 
 | Flashback | Shoujo petals |
 |---|---|
-| ![The black Flashback look](docs/flashback.jpg) | ![The pink Shoujo petals look](docs/shojo.jpg) |
+| ![The black Flashback look](docs/flashback-page.jpg) | ![The pink Shoujo petals look](docs/shojo-page.jpg) |
 
 ## How it works
 
