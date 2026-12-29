@@ -1,6 +1,7 @@
 """The things an AI can ask Lrb-Lens to do. Every answer comes from measurements."""
 import json
 import threading
+from contextvars import ContextVar
 from pathlib import Path
 
 import cv2
@@ -16,12 +17,19 @@ CODE_VERSION = 2  # raise this when the analysis changes, so old saved results a
 TIMINGS = ["ones", "twos", "threes", "fours", "hold"]
 one_at_a_time = threading.Lock()
 
+# A visitor's own clip. While its report is set, it is the only clip there is, and only for the question being
+# answered right now, so two visitors can never see each other's
+VISITORS_CLIP = "your-clip"
+visitors_report = ContextVar("visitors_report", default=None)
+
 
 class Problem(Exception):
     """Something the person or the AI can fix, such as a wrong clip name."""
 
 
 def clip_files():
+    if visitors_report.get():
+        return [Path(f"{VISITORS_CLIP}.mp4")]  # only a name, because the clip itself is already deleted
     return sorted(p for p in CLIPS.glob("*") if p.suffix.lower() in (".mp4", ".mkv", ".mov", ".webm"))
 
 
@@ -64,6 +72,8 @@ def save(path, report):
 def load(name):
     """The full analysis of a clip. It is saved, so asking again is instant."""
     path = find_clip(name)
+    if visitors_report.get():
+        return path, visitors_report.get()
     with one_at_a_time:
         report = read_saved(path)
         if report is None:

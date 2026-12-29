@@ -5,18 +5,22 @@ const card = find("card"), shade = find("shade"), rings = find("rings"), invite 
 const visible = (item) => item.getClientRects().length > 0;
 
 const STOPS = [
-  { show: () => [stage], title: "The fight",
-    words: "Hi, I'm Lrb! This is a fight scene, turned into a manga page. Press play to watch it move." },
+  { show: () => [stage], title: () => (clip.mine ? "Your clip" : "The fight"),
+    words: () => `Hi, I'm Lrb! This is ${clip.mine ? "your clip" : "a fight scene"}, turned into a manga page. Press play to watch it move.` },
   { show: () => [strip], title: "The boxes",
-    words: "Each box is one drawing. The wider the box, the longer that drawing stays. Slide along them and the fight follows." },
+    words: "Each box is one drawing. The wider the box, the longer that drawing stays. Slide along them and the video follows." },
   { show: () => [document.querySelector(".now")], title: "Ones, twos and threes", counts: true,
     words: "A second has 24 frames, but artists rarely draw them all. A new drawing every frame is \"on ones\", and looks smooth. Every 2 or 3 frames is \"on twos\" or \"on threes\", and looks snappier. Longer than 4 is \"held\", like a pause." },
   { show: () => [find("cast"), strip], title: "Who is on screen", skip: () => !clip.cast.length,
     words: "The bars under the boxes show who is in each drawing, and the percent is their share of the clip. Press a name to jump to the next time they appear." },
   { show: () => [find("clips"), find("looks")], title: "Fights and looks", apart: true,
     words: "Pick another fight here, or change the style of the whole page." },
-  { show: () => [document.querySelector(".ask-here"), find("ask-lrb")].filter(visible).slice(0, 1), title: "Ask me anything", last: true,
-    words: "Want to know why a punch feels fast, or how long someone is on screen? Ask me. The suggested questions are free." },
+  { show: () => [...document.querySelectorAll(".try")].filter(visible), title: "Try your own clip",
+    words: "Got a short clip of your own? Upload it, and my friend Koma finds every new drawing in it. Type the anime's name too, and it goes on the spine of the book." },
+  { show: () => [document.querySelector(".ask-here"), find("ask-lrb")].filter(visible).slice(0, 1), title: "Ask me anything",
+    words: () => (clip.mine
+      ? "Want to know where the longest hold is, or when the timing changes? Ask me. I only get the timing of your clip, so I can't see who is in it."
+      : "Want to know why a punch feels fast, or how long someone is on screen? Ask me. The suggested questions are free.") },
 ];
 
 let stops = [];         // the stops for this clip
@@ -25,8 +29,12 @@ let cameFrom = 0;       // how far down the page was before the tour
 
 const seen = {          // private windows may not allow this, and then the invitation just shows again
   get: () => { try { return localStorage.getItem("tour"); } catch { return null; } },
-  set: () => { try { localStorage.setItem("tour", "seen"); } catch {} },
+  set: () => {
+    document.body.classList.remove("new-here");
+    try { localStorage.setItem("tour", "seen"); } catch {}
+  },
 };
+document.body.classList.toggle("new-here", !seen.get());      // How it works glows until they take or skip the tour
 
 // ---------- Where things go ----------
 
@@ -72,13 +80,15 @@ function bringIntoView(stop) {
 function showStop(to) {
   at = to;
   const stop = stops[at];
-  find("card-title").textContent = stop.title;
-  find("card-words").textContent = stop.words;
+  const say = (words) => (typeof words === "function" ? words() : words);      // some depend on the clip
+  find("card-title").textContent = say(stop.title);
+  find("card-words").textContent = say(stop.words);
   find("card-place").textContent = `${at + 1} of ${stops.length}`;
   find("counts").hidden = !stop.counts;
   find("card-back").hidden = at === 0;
-  find("card-skip").hidden = Boolean(stop.last);
-  find("card-next").textContent = stop.last ? "Done" : "Next";
+  const last = at === stops.length - 1;
+  find("card-skip").hidden = last;
+  find("card-next").textContent = last ? "Done" : "Next";
   bringIntoView(stop);
   place();
   find("card-next").focus({ preventScroll: true });
@@ -101,7 +111,7 @@ function endTour() {
   document.body.classList.remove("touring");
   shade.hidden = rings.hidden = card.hidden = true;
   scrollTo({ top: cameFrom, behavior: "instant" });
-  find("how").focus({ preventScroll: true });
+  [...document.querySelectorAll(".how")].find(visible)?.focus({ preventScroll: true });
 }
 
 find("counts").append(...[["Ones", 1], ["Twos", 2], ["Threes", 3]].map(([name, stays]) => {
@@ -115,15 +125,15 @@ find("counts").append(...[["Ones", 1], ["Twos", 2], ["Threes", 3]].map(([name, s
   return row;
 }));
 
-find("how").onclick = find("invite-yes").onclick = startTour;
+for (const button of [find("invite-yes"), ...document.querySelectorAll(".how")]) button.onclick = startTour;
 find("invite-no").onclick = () => { seen.set(); invite.hidden = true; };
 find("card-skip").onclick = endTour;
 find("card-back").onclick = () => showStop(at - 1);
-find("card-next").onclick = () => (stops[at].last ? endTour() : showStop(at + 1));
+find("card-next").onclick = () => (at === stops.length - 1 ? endTour() : showStop(at + 1));
 
 addEventListener("keydown", (event) => { if (event.key === "Escape") endTour(); });
-// They can press Ask Lrb through the hole. The tour closes first, so the chat remembers the right place on the page
-addEventListener("click", (event) => { if (event.target.closest?.(".ask-here, .ask-lrb")) endTour(); }, true);
+// They can press these buttons through the hole. The tour closes first, so the chat remembers the right place on the page
+addEventListener("click", (event) => { if (event.target.closest?.(".ask-here, .ask-lrb, .try")) endTour(); }, true);
 for (const change of ["scroll", "resize"]) addEventListener(change, place);
 new ResizeObserver(place).observe(document.querySelector("main"));
 

@@ -6,19 +6,21 @@ import asyncio
 import ipaddress
 import json
 import re
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 
-from web import limits
-from web.chat import Lrb, read_question, read_saved_answers
+from web import limits, storage, titles, upload
+from web.chat import Lrb, read_question, read_saved_answers, tidy
 from web.prepare import HERE
 from web.settings import LIVE
 from web.signing import sign
 
 BIGGEST_REQUEST = 40_000  # bytes, plenty for a question and the chat so far
 SECONDS_TO_SEND = 15      # a question that arrives more slowly than this is dropped
+SECONDS_TO_UPLOAD = 180    # and the same for a clip
 
 
 @asynccontextmanager
@@ -64,17 +66,17 @@ def for_visitors(problem):
     return problem
 
 
-async def read_body(request):
+async def read_body(request, biggest=BIGGEST_REQUEST):
     """The whole request, unless it is too big."""
     promised = request.headers.get("content-length", "0")
-    if not re.fullmatch(r"[0-9]{1,6}", promised) or int(promised) > BIGGEST_REQUEST:
+    if not re.fullmatch(r"[0-9]{1,8}", promised) or int(promised) > biggest:
         raise HTTPException(400)
-    body = b""  # count what really arrives too, in case the promise was false
+    body = bytearray()  # count what really arrives too, in case the promise was false
     async for piece in request.stream():
         body += piece
-        if len(body) > BIGGEST_REQUEST:
+        if len(body) > biggest:
             raise HTTPException(400)
-    return body
+    return bytes(body)
 
 
 @app.post("/api/ask")
@@ -122,6 +124,120 @@ async def answer(request, asked):
             print(f"A visitor's question failed: {news['problem']}", flush=True)
             news = {"problem": for_visitors(news["problem"])}
         yield news | {"left": left} if "answer" in news else news
+
+
+def refuse(problem):
+    """One line for the page. When someone has no uploads left, the page switches its button off."""
+    line = {"problem": problem, "used_up": problem in (limits.UPLOADS_USED, limits.UPLOADS_FULL)}
+    return StreamingResponse(iter([json.dumps(line) + "\n"]), media_type="application/x-ndjson")
+
+
+@app.post("/api/big-clip")
+async def big_clip(request: Request):
+    """Where to send a clip over 4 MB. On the live site that is a private store, and the upload is counted here."""
+    kind = await read_json(request, "kind")
+    if not upload.is_video(kind):
+        raise HTTPException(400)
+    if not LIVE:
+        return {"straight": True}  # this computer has no size limit, so it can come to us directly
+    if not storage.is_ready():
+        print("Clips over 4 MB need a Vercel Blob store. BLOB_READ_WRITE_TOKEN is missing.", flush=True)
+        return {"problem": "Only clips under 4 MB work right now. Try a smaller one."}
+    visitor = address_of(request)
+    left, problem = await asyncio.to_thread(limits.use_upload, visitor, True)
+    if problem:
+        return refuse(problem)
+    return {"left": left, **storage.ticket(kind, upload.BIGGEST, visitor)}
+
+
+async def read_json(request, *wanted):
+    """The named parts of a small JSON request, as text. Asking for JSON keeps other websites out."""
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(400)
+    try:
+        sent = json.loads(await asyncio.wait_for(read_body(request), SECONDS_TO_SEND))
+        found = [str(sent[name]) for name in wanted]
+    except (TimeoutError, ValueError, KeyError, TypeError, RecursionError):
+        raise HTTPException(400) from None
+    return found[0] if len(found) == 1 else found
+
+
+async def fetch_stored(request, visitor):
+    """A big clip that the page has already put in the store."""
+    name, signature = await read_json(request, "stored", "signature")
+    if not LIVE or not storage.is_ready() or not storage.is_theirs(name, signature, visitor):
+        raise HTTPException(400)
+    if not await asyncio.to_thread(limits.first_time, name):
+        raise HTTPException(400)
+    try:
+        return await asyncio.to_thread(storage.take_out, name, upload.BIGGEST)
+    except Exception as error:
+        print(f"Could not fetch a stored clip: {error!r}", flush=True)
+        await asyncio.to_thread(limits.give_upload_back, visitor)
+        raise HTTPException(502) from None
+
+
+@app.post("/api/measure")
+async def measure(request: Request, fire: bool = False, anime: str = ""):
+    """A visitor's own clip. Koma's progress comes back in pieces, one per line, and then the timing."""
+    # Asking for a video type stops other websites from sending clips here through a visitor's browser
+    visitor, free, left = address_of(request), is_owner(request), None
+    if request.headers.get("content-type", "").startswith("application/json"):
+        data = await fetch_stored(request, visitor)  # already counted, when they asked where to send it
+    elif not upload.is_video(request.headers.get("content-type", "")):
+        raise HTTPException(400)
+    else:
+        if not free:
+            left, problem = await asyncio.to_thread(limits.use_upload, visitor)
+            if problem:
+                return refuse(problem)
+        try:
+            data = await asyncio.wait_for(read_body(request, upload.BIGGEST), SECONDS_TO_UPLOAD)
+        except (TimeoutError, HTTPException):
+            if not free:
+                await asyncio.to_thread(limits.give_upload_back, visitor)
+            raise HTTPException(400) from None
+
+    # Looked up while Koma works, so it takes no extra time
+    looking = asyncio.create_task(asyncio.to_thread(titles.look_up, tidy(anime)[:titles.LONGEST]))
+
+    async def lines():
+        news, loop, stop = asyncio.Queue(), asyncio.get_running_loop(), threading.Event()
+
+        steps = []  # how far it got
+
+        def tell(one):
+            steps.append(one)
+            loop.call_soon_threadsafe(news.put_nowait, one)
+
+        def work():
+            try:
+                tell({"clip": upload.measure_upload(data, fire, lambda done: tell({"done": done}), stop)})
+            except upload.Refused as problem:
+                tell({"problem": str(problem), "give_back": len(steps) < 3})
+            except Exception as error:  # details stay in the log
+                print(f"A visitor's clip failed: {error!r}", flush=True)
+                # Not given back once the work has begun, or a clip that always fails could keep the server busy all day
+                tell({"problem": "Koma couldn't measure that clip. Try a shorter one.", "give_back": len(steps) < 3})
+
+        threading.Thread(target=work, daemon=True).start()
+        try:
+            while True:
+                one = await news.get()
+                if one.pop("give_back", False) and not free:
+                    await asyncio.to_thread(limits.give_upload_back, visitor)
+                if "clip" in one:
+                    one["clip"]["signature"] = sign(upload.REPORT, one["clip"]["report"])  # so nobody can change it
+                    one["clip"]["anime"], one["clip"]["japanese"] = await looking
+                    if left is not None:
+                        one["left"] = left
+                yield json.dumps(one) + "\n"
+                if "done" not in one:
+                    return
+        finally:
+            stop.set()  # they left, or it is finished
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 
 if LIVE:

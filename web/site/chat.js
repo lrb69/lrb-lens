@@ -53,6 +53,7 @@ function showAnswer(inside, news) {
     jumps.append(...news.jumps.map((jump) => {
       const button = make("button", "jump", jump.words);
       button.onclick = () => showMoment(jump);
+      button.dataset.clip = jump.clip;
       return button;
     }));
     inside.append(jumps);
@@ -109,7 +110,10 @@ async function ask(question) {
     const reply = await fetch("api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clip: clip.id, frame: shown, question, earlier }),
+      body: JSON.stringify({
+        clip: clip.id, frame: shown, question, earlier,
+        ...(clip.mine && { report: clip.report, report_signature: clip.signature, title: clip.given }),
+      }),
     });
     if (!reply.ok) throw new Error(reply.status);
     const reader = reply.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -147,6 +151,15 @@ function showIdeas() {
   }));
 }
 
+// A visitor's second clip takes the place of the first, so the chat about the first one is over
+function forgetVisitorsClip() {
+  if (talkedAbout !== "your-clip" && !log.querySelector('[data-clip="your-clip"]')) return;
+  earlier = [];
+  talkedAbout = "their last clip";
+  for (const idea of [...alreadyAsked]) if (idea.startsWith("your-clip")) alreadyAsked.delete(idea);
+  for (const button of log.querySelectorAll('[data-clip="your-clip"]')) button.disabled = true;
+}
+
 // Switching clips in the middle of a chat adds a line saying so
 function sayWhichClip() {
   if (talkedAbout && talkedAbout !== clip.id) log.append(make("p", "now-about", `Now looking at ${clip.label}`));
@@ -159,8 +172,10 @@ document.addEventListener("clipchange", showIdeas);
 
 function openChat() {
   if (!log.children.length) {
-    const hello = addMessage("lrb", "Hi, I'm Lrb! Ask me how this fight is animated or who is on screen. I check every number before I answer.");
-    hello.append(make("small", "", "You can ask 10 questions a day. The suggested ones are free."));   // the 10 is set in limits.py
+    const hello = addMessage("lrb", clip?.mine
+      ? "Hi, I'm Lrb! Ask me how your clip is timed. I only get Koma's numbers, so I can't see who is in it."
+      : "Hi, I'm Lrb! Ask me how this fight is animated or who is on screen. I check every number before I answer.");
+    hello.append(make("small", "", "You can ask 10 questions a day. The suggested ones are free, except on your own clip."));   // the 10 is set in limits.py
   }
   pageWas = scrollY;
   chat.hidden = false;

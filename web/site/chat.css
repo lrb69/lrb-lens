@@ -143,7 +143,7 @@ body.chatting { grid-template-columns: var(--spine) minmax(0, 940px) minmax(370p
 [data-look="flashback"] {
   --paper-edge: #000;
   .ask-lrb { border-color: #000; box-shadow: 0 0 0 1.5px #fff; }
-  .ask-here { position: absolute; right: 0; bottom: calc(100% + 10px); background: #fff; color: #000; }
+  .ask-here { background: #fff; color: #000; }
   .chat { border-left: 1.5px solid #6e6e6e; padding: 14px 20px 20px 30px; }
   .chat h2 { font-size: 27px; }
   .close, .jump, .idea { border-color: #fff; }

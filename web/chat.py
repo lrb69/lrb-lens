@@ -9,6 +9,8 @@ import re
 import time
 from pathlib import Path
 
+from google.genai import types
+
 from lens import scenes, tools
 from lens.agent import Agent, AgentProblem
 from server import mcp
@@ -16,10 +18,12 @@ from web import limits
 from web.prepare import HERE, VIDEOS, find_video
 from web.settings import LIVE
 from web.signing import is_ours
+from web.upload import REPORT
 
 CLIPS = {clip["id"]: clip for clip in json.loads((HERE / "clips.json").read_text(encoding="utf-8"))}
 ANSWERS = HERE / "answers.json"  # made by web/save_answers.py
 LONGEST_QUESTION = 400
+LONGEST_TITLE = 40  # the name a visitor gives their clip
 MOST_EARLIER = 5  # how many earlier questions Lrb is reminded of
 MOST_BUTTONS = 3
 tools.CLIPS = VIDEOS
@@ -69,6 +73,16 @@ Who is on screen in this clip and what they do, checked by a person. "11-16 Maki
 {scene}"""
 
 
+VISITORS_NOTE = """This clip is different
+- The person uploaded your-clip themselves, and Koma measured it a moment ago. Call it "your clip" to them. {title}
+- You only know its timing. You have no pictures of it and no notes on who is in it or what happens, and you have no
+  tools except final_answer. If you are asked who is on screen or what happens, say that you can only see the timing
+  of uploaded clips, and offer something about the timing instead. Never guess.
+- It may not be a fight, so don't call it one. Koma can make mistakes, most of all with fire, smoke and darkness, so if the
+  person says a drawing is wrong, tell them they may well be right.
+- You can't talk about the clips on the website in this chat, because you only have the report on this one."""
+
+
 def tidy(question):
     return str(question).encode("utf-8", "ignore").decode().strip()  # also drops broken characters
 
@@ -77,7 +91,8 @@ def read_question(body):
     """Check what the page sent. Returns None if it isn't a proper question."""
     try:
         sent = json.loads(body)
-        clip = CLIPS[sent["clip"]]["id"]
+        guest = read_visitors_clip(sent) if sent["clip"] == tools.VISITORS_CLIP else None
+        clip = tools.VISITORS_CLIP if guest else CLIPS[sent["clip"]]["id"]
         question = tidy(sent["question"])
         frame = max(0, min(int(sent.get("frame") or 0), 100_000))
         # The page keeps the chat so far. Anything Lrb didn't really say is left out
@@ -87,7 +102,16 @@ def read_question(body):
         return None
     if not question or len(question) > LONGEST_QUESTION or any(not a.strip() or not b.strip() for a, b in earlier):
         return None
-    return {"clip": clip, "question": question, "frame": frame, "earlier": earlier}
+    asked = {"clip": clip, "question": question, "frame": frame, "earlier": earlier}
+    return asked | {"guest": guest} if guest else asked
+
+
+def read_visitors_clip(sent):
+    """Koma's report on a clip that was uploaded. It must be exactly what this server measured."""
+    if not is_ours(REPORT, sent["report"], sent["report_signature"]):
+        raise ValueError("This report wasn't made here.")
+    title = re.sub(r"[^\w\s:;.,!?'&()/+-]|[\r\n_]", " ", tidy(sent.get("title") or ""))[:LONGEST_TITLE].strip()
+    return {"report": json.loads(sent["report"]), "title": title}
 
 
 # ---------- Saved answers ----------
@@ -170,14 +194,16 @@ class Lrb:
         finally:
             working.cancel()  # does nothing if it finished, and stops using Gemini if the visitor left
 
-    async def answer(self, tell, clip, question, frame, earlier):
+    async def answer(self, tell, clip, question, frame, earlier, guest=None):
+        if guest:
+            tools.visitors_report.set(guest["report"])  # only inside this task
         def on_step(tool, inputs):
             if self.team and tool.startswith("ask_"):
                 print(f"  Lrb asks the {tool.split('_')[1]} agent: {inputs['question']}", flush=True)
             tell({"step": f"Looking at frame {inputs.get('frame')}…" if tool == "get_frame"
                   else "Checking who is on screen…" if tool in ("get_scene", "ask_scene_agent") else "Koma is checking the clip…"})
 
-        chat = brief(self.agent, clip, frame, earlier)
+        chat = brief_visitor(self.agent, frame, earlier, guest["title"]) if guest else brief(self.agent, clip, frame, earlier)
         counting, started = [], time.monotonic()
         chat.on_reply = lambda: counting.append(asyncio.create_task(asyncio.to_thread(limits.count_gemini)))
         try:
@@ -214,6 +240,22 @@ def brief(agent, clip, frame, earlier=()):
         scene=SCENE.format(clip=clip, scene=scene_notes(clip)))
 
 
+def brief_visitor(agent, frame, earlier, title):
+    """A new chat about a clip that the visitor uploaded. Everything Lrb knows is Koma's report, so it gets no tools."""
+    clip = tools.VISITORS_CLIP
+    named = f'They typed this as the name of the anime, which nobody has checked: "{title}".' if title else ""
+    chat = agent.new_chat(
+        "\n\n".join([NOTE.format(clip=clip, people="  There are none for this clip.", title="an upload", frame=frame,
+                                 names=f"{clip} is your clip"), VISITORS_NOTE.format(title=named)]), earlier,
+        timing=TIMING.format(clip=clip, report=tools.whole_report(clip, frame)))
+    instructions = chat.settings["system_instruction"]
+    chat.settings |= {
+        "system_instruction": re.sub(r"(Clips you can use now: ).*", rf"\g<1>{clip}", instructions, count=1),
+        "tools": [types.Tool(function_declarations=[
+            tool for tool in chat.settings["tools"][0].function_declarations if tool.name == "final_answer"])]}
+    return chat
+
+
 def scene_notes(clip):
     try:
         return scenes.in_words(clip)
@@ -225,7 +267,7 @@ def with_full_names(text):
     """sword-1 becomes Sword of the Stranger 1."""
     for clip in CLIPS.values():
         text = re.sub(rf"\b{re.escape(clip['id'])}(\.\w{{3,4}})?\b", clip["label"], text, flags=re.I)
-    return text
+    return re.sub(rf"\b{tools.VISITORS_CLIP}(\.mp4)?\b", "your clip", text)
 
 
 def label_for(reply):
@@ -261,7 +303,8 @@ def find_jumps(reply, clip):
     def clip_of(claim):
         return Path(str(claim.get("clip", ""))).stem.lower()
 
-    claims = [c for c in reply.claims if clip_of(c) in CLIPS]
+    known = [clip] if clip == tools.VISITORS_CLIP else CLIPS  # a visitor's clip is the only one in its chat
+    claims = [c for c in reply.claims if clip_of(c) in known]
     about = {clip_of(c) for c in claims}
     places = []  # (clip, frame, words)
     # In "frame 54 to frame 79", only the start is worth jumping to

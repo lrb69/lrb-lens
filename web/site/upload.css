@@ -1,0 +1,95 @@
+/* The button beside "How it works", and the box for uploading a clip. */
+/* A ring that spreads out from the button. The button itself never moves, so a click always lands */
+@keyframes look-here { from { outline: 3px solid var(--accent); outline-offset: 1px; } 70%, to { outline: 3px solid transparent; outline-offset: 12px; } }
+.new-here:not(.touring) .how { animation: look-here 1.8s ease-out infinite; }
+.how:hover, .how:focus-visible { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .how { animation: none !important; } }
+@media (hover: hover) and (min-width: 981px) { :root .stage .controls .how:hover { background: var(--mark); color: var(--fill); }
+  .controls .how:hover svg { fill: var(--fill); } .controls .how:hover path { stroke: var(--mark); } .controls .how:hover .dot { fill: var(--mark); } }
+
+/* On wide screens both buttons are on the clip, beside Ask Lrb, and all of them are a little smaller */
+@media (min-width: 981px) {
+  .what button, .chatting .controls .extra { display: none; }
+  .what, [data-look="fight"] .what { margin-top: 14px; padding-right: 0; }
+  .what p { font-size: 17px; }
+  .controls { gap: 8px; }
+  .controls .play, .controls .ask-here, .controls .extra { min-height: 46px; padding: 0 18px; border-width: 2px; border-radius: 23px; font-size: 17px; white-space: nowrap; }
+  .controls .extra { padding: 0 15px; font-size: 15.5px; }
+  .controls .sound:not(:disabled) { width: 46px; min-height: 46px; }
+  /* How it works has its own colours and a question mark, so newcomers find it first */
+  .controls .how { --fill: #fff; --mark: #e60023; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 8px; background: var(--fill); color: var(--mark); border-color: var(--mark) !important; }
+  .how svg { flex: none; width: 27px; fill: var(--mark); }
+  .controls .how path { fill: none; stroke: var(--fill); stroke-width: 3.4; stroke-linecap: round; }
+  .controls .how .dot { fill: var(--fill); }
+  [data-look="flashback"] .controls .how { --mark: #000; border-color: #fff !important; box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; }
+  [data-look="shojo"] .controls .how { --mark: #b8145f; padding: 0 11px 0 6px !important; background: var(--fill); color: var(--mark); }
+  [data-look="shojo"] .controls .how svg { width: 25px; }
+  [data-look="fight"] .controls { flex-wrap: wrap; max-width: calc(720 * var(--u)); }
+  [data-look="fight"] .controls { gap: 6px; }
+  [data-look="fight"] .controls button { border-width: 3px; }
+  [data-look="fight"] .controls :is(.play, .ask-here, .try) { padding: 0 13px; }
+  [data-look="flashback"] .controls { flex-flow: row wrap; left: calc(24 * var(--u)); right: auto; top: calc(20 * var(--u)); bottom: auto; max-width: calc(810 * var(--u)); }
+  [data-look="shojo"] .controls { flex-wrap: wrap-reverse; gap: 6px; max-width: calc(714 * var(--u)); }
+  [data-look="shojo"] .controls button:not(.sound) { padding: 0 10px; border-width: 3px; font-size: 14.5px; }
+}
+#own-note { margin-top: 10px; font-size: 15px; opacity: 0.85; }
+[data-look="fight"] #own-note { margin: 0; }
+@media (min-width: 981px) and (max-height: 760px) {      /* short laptop screens: the clip and the strip fit together */
+  .line { height: 44px !important; }
+  [data-look="fight"] .timing { margin-top: 24px; padding-top: 14px; }
+  [data-look="shojo"] .timing { padding-top: 6px; }
+}
+.clips button { flex-shrink: 0; }
+@media (min-width: 981px) {      /* a sixth clip has to fit in the same space */
+  [data-look="fight"] .clips:has(> :nth-child(6)) button { width: calc(99 * var(--u)); }
+}
+
+.upload {
+  width: min(520px, 100vw - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 24px;
+  background: var(--button); color: var(--ink); border: var(--border) solid var(--ink); border-radius: var(--round);
+}
+.upload::backdrop { background: rgb(0 0 0 / 0.72); }
+.upload h2 { font: var(--title-font); font-size: 32px; line-height: 1.2; margin-bottom: 6px; }
+.upload form { display: grid; gap: 16px; }
+.choose { position: relative; display: grid; place-content: center; min-height: 92px; padding: 14px 18px; border: 2px dashed currentColor; border-radius: var(--round); text-align: center; cursor: pointer; }
+.choose input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choose:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.choose strong { font-size: 19px; overflow-wrap: anywhere; }
+.choose span { font-size: 15px; }
+.anime { display: grid; gap: 6px; }
+.anime small { font-size: 15px; opacity: 0.85; }
+.anime input { width: 100%; height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--round); background: var(--button); color: var(--ink); font: inherit; }
+.anime input::placeholder { color: inherit; opacity: 0.6; }
+.spine-right { gap: 12px; }
+.spine-right .names { min-height: 0; }
+#spine-japanese { max-height: 100%; overflow: hidden; font-size: calc(1.6em * var(--fit, 1)); }
+#spine-title { max-height: 100%; overflow: hidden; font-size: calc(min(3.9em, 5.2vh) * var(--fit, 1)); }
+.tick { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; cursor: pointer; }
+.tick input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--accent); }
+.tick small { display: block; font-size: 15px; opacity: 0.85; }
+#upload-bar { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 14px; border: 2px solid var(--ink); border-radius: var(--round); background: none; overflow: hidden; }
+#upload-bar.idle { visibility: hidden; }      /* keeps its place, so the box never changes size */
+#upload-bar::-webkit-progress-bar { background: none; }
+#upload-bar::-webkit-progress-value { background: var(--accent); transition: width 0.3s; }
+#upload-bar::-moz-progress-bar { background: var(--accent); }
+#upload-news { min-height: 1.42em; font-variant-numeric: tabular-nums; }
+#upload-news.wrong { font-weight: 700; color: var(--accent); }
+.upload-buttons { display: flex; gap: 10px; }
+.upload-buttons button { flex: 1 1 auto; }
+#upload-send { background: var(--accent); color: var(--on-accent); }
+.upload .small { opacity: 0.85; }
+
+@media (max-width: 980px) {
+  :is([data-look="fight"], [data-look="shojo"]) .what { margin-top: 0; }
+  .extra { display: none; }
+  .what, :is([data-look="fight"], [data-look="shojo"]) .what { flex-flow: row wrap; gap: 10px; }
+  .what p { order: -1; flex: 1 0 100%; }
+  .what button { flex: 1 1 0; min-height: 48px; padding: 0 8px; font-size: 16px; white-space: nowrap; }
+  .what .try { background: var(--button); color: var(--ink); }
+  .upload { padding: 18px; }
+  #spine-title { font-size: calc(clamp(14px, 4vw, 19px) * max(0.7, var(--fit, 1))); overflow: hidden; text-overflow: ellipsis; }
+  .spine-right { min-width: 0; }
+  .chatting #own-note { display: none; }
+  .spine-right .names { min-width: 0; flex: 1; align-items: flex-start; }
+  .spine-right #spine-title { max-width: 100%; line-height: 1.2; }
+}

@@ -4,7 +4,8 @@
 
 ### [Try it live: lrb-lens.vercel.app](https://lrb-lens.vercel.app)
 
-The trained model is on Hugging Face: [HailLRBSama/koma](https://huggingface.co/HailLRBSama/koma)
+The trained model, Koma, is on Hugging Face in two versions, one for most clips and one for fire and smoke:
+[HailLRBSama/koma](https://huggingface.co/HailLRBSama/koma)
 
 ![Lrb-Lens showing a Superman clip as a manga page, with a timing strip and a bar for each character below](docs/fight.jpg)
 
@@ -22,13 +23,18 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
   gets. Buttons jump to the frame he means
 - **Checks his numbers.** Code compares every number about a clip with the measurements before you see it, and the page
   says when his first try didn't pass
+- **Times your own clip.** Upload up to 10 seconds, tick a box if it has lots of fire or smoke, and Koma measures it live
 - **Explains itself.** A short, skippable tour shows what each part does. I added it after the first person to try the
   site found it overwhelming
 - **Three looks:** Fight page, Flashback and Shoujo petals. It works on laptops, Android and iPhone
 
-| Ask Lrb | Flashback | Shoujo petals |
-|---|---|---|
-| ![The chat, answering which shot moves fastest](docs/chat.jpg) | ![The black Flashback look](docs/flashback.jpg) | ![The pink Shoujo petals look](docs/shojo.jpg) |
+| Ask Lrb | Try your own clip |
+|---|---|
+| ![The chat, answering which shot moves fastest](docs/chat.jpg) | ![The upload box, with Koma halfway through measuring a clip](docs/upload.jpg) |
+
+| Flashback | Shoujo petals |
+|---|---|
+| ![The black Flashback look](docs/flashback.jpg) | ![The pink Shoujo petals look](docs/shojo.jpg) |
 
 ## How it works
 
@@ -53,8 +59,8 @@ A question from the website (FastAPI) or the terminal
 | **Claim checker** (`lens/checker.py`) | Code that compares every number in an answer with Koma's measurements and the scene notes |
 | **Website** (`web/`) | A FastAPI server, with a page in plain HTML, CSS and JavaScript |
 
-**On the live site**, Koma has already measured every clip on my computer, so the server on Vercel needs no
-PyTorch. It has the finished reports, and Redis counts the questions. On the website, Koma's report and
+**On the live site**, Koma has already measured our own clips on my computer, and only visitors' uploads are measured
+there. A light version of Koma does that with NumPy, so the server on Vercel needs no PyTorch. It has the finished reports, and Redis counts the questions. On the website, Koma's report and
 the scene notes are sent along with each question, so the agent only needs the tools to look at a picture or at
 another clip.
 
@@ -86,6 +92,50 @@ fire and smoke burn behind him. Koma counted the moving background as a new draw
 right, and 145 of the 145 ordinary ones.
 
 My first network, trained only on generated stick figures, scored 65.7% on two held-out clips.
+
+### Koma for fire
+
+Flames change on every frame, even behind a held drawing, so Koma kept calling still characters new drawings. I first trained
+it on 14 more clips, but that barely helped with heavy fire. The problem wasn't the amount of data. Koma's 14 numbers
+describe the whole picture, so it couldn't tell the flames from the character.
+
+Characters are drawn with dark outlines, and fire usually isn't. So a second version, `koma_fire.npz`, also reads 8
+measurements of the outlines and of the parts that aren't fire-coloured (`lens/lines.py`). It was trained on 2,840 labelled
+pairs from 21 clips.
+
+| Test clip | Pairs | Koma | Koma for fire |
+|---|---|---|---|
+| Heavy fire | 104 | 37 | **65** |
+| Dark scene | 107 | 78 | **103** |
+| Smoke | 117 | 108 | **109** |
+| Calm scene | 76 | 75 | 75 |
+| **All 4 new clips** | 404 | 73.8% | **87.1%** |
+| 3 older test clips | 385 | **94.8%** | 92.7% |
+
+Neither is better everywhere, so visitors choose with a tick box. I tried switching by colour instead. It looked perfect on
+the training clips and failed on the test clips. Heavy fire is still hard: always answering "held" would get 99 of those
+104 pairs right. These test clips were used more than once while I worked on it, so a fresh test could score lower.
+
+### Small, faraway mouths
+
+A mouth that talks far from the camera is only a few pixels, and both versions missed it. So uploads get one simple rule: if
+98% of the picture is perfectly still and one tiny spot changes sharply, it counts as a new drawing. On the clip where I
+noticed this, Koma went from 148 to 160 of 161. The rule can mistake a glint, such as light on an earring, for a new drawing.
+Across the 7 test clips above it costs 4 pairs of 789, and 3 with the fire version. The table is from before this rule.
+
+## Uploading a clip
+
+Visitors can upload a clip of up to 10 seconds and 20 MB, twice a day. The file is checked by its first bytes, measured, and
+deleted straight away. The live server has no PyTorch, so I rewrote Koma's prediction in NumPy (`lens/light.py`). It gave the
+same answer as PyTorch on all 3,862 frame pairs I compared.
+
+- **Big files.** Vercel's free plan can't send more than 4.5 MB to a server. A clip over 4 MB goes into a private Vercel Blob
+  store first, with a signed pass that is only good for that one file for 10 minutes. The server fetches it, deletes it, and
+  then measures it. If a visitor cancels halfway, Vercel deletes it within a day
+- **Limits.** 2 clips a day for each visitor, 40 for the whole site, and 15 of those over 4 MB, which keeps it free to run
+- **Lrb and uploads.** Gemini never gets the video. Lrb gets only Koma's report, which the server signed so that nobody can
+  change it, and the claim checker works as usual. He can't say who is in an uploaded clip
+- **The name.** The anime's name is looked up on AniList, which corrects small typos and gives the official Japanese title
 
 ## Scene notes: who is on screen
 
@@ -221,7 +271,7 @@ in one office share it.
 
 - **A hold does not mean that nothing moves.** Koma counts new drawings, so a fast camera move over one
   painting counts as a hold. In one clip that lasts 18 frames.
-- Koma learned from few clips, labelled by one person. This version has been tested on only one clip from a
+- Koma learned from few clips. The main version has been tested on only one clip from a
   completely new show.
 - Fire, smoke or other effects moving behind a still character often count as new drawings by mistake.
 - It misses some new drawings in dark, fast fights and during quick camera moves.
@@ -245,18 +295,21 @@ lrb-lens/
 │   ├── agent.py, checker.py, tools.py, scenes.py   answering questions
 │   ├── team.py                                   the team of three, with LangGraph
 │   ├── timing.py, shots.py, video.py             reading a clip
-│   └── network.py, measure.py, rules.py, labels.py   Koma
+│   ├── network.py, measure.py, rules.py, labels.py   Koma
+│   └── light.py, lines.py                        Koma without PyTorch, and the fire measurements
 ├── web/            the website
 │   ├── app.py, settings.py                       the FastAPI server
 │   ├── start.py, prepare.py, clips.json          opening the site on your computer
 │   ├── build.py                                  makes the folder that goes live
 │   ├── chat.py, save_answers.py, answers.json    the chat with Lrb
+│   ├── storage.py                                where clips over 4 MB wait on the live site
+│   ├── upload.py, titles.py                      measuring a visitor's clip, and the anime's name from AniList
 │   ├── limits.py, signing.py                     limits and signatures
 │   └── site/                                     the page itself
 ├── scenes/         who is on screen: look.py asks Gemini, check.py is the page to correct it
 ├── training/       label clips, train Koma and score it
 ├── tests/          tests for the checker, the agent, the tools, and one agent against a team
-├── models/         the trained model
+├── models/         the trained models
 ├── data/           my hand-made labels, and the AI ones for new_fight.mp4
 ├── docs/           the pictures on this page
 └── archive/        my first attempt, which scored 65.7%
@@ -304,6 +357,7 @@ GEMINI_API_KEY=your-key-here
 | `python -m tests.one_or_team` | One agent against the team, about 20 minutes on the free limit |
 | `python -m training.label clips/my_clip.mp4` | Label a clip by hand |
 | `python -m training.train` | Train Koma again on every labelled clip except the test clips |
+| `python -m training.export` | Save Koma in the light form that the live site uses |
 | `python -m training.score clips/my_clip.mp4` | Score Koma on a labelled clip |
 
 ## Related work
@@ -321,5 +375,5 @@ made by Fleischer Studios. The website also shows short clips from *Jujutsu Kais
 by Gege Akutami) and *Sword of the Stranger* (directed by Masahiro Ando, made by Bones). Every clip belongs
 to its creators.
 
-Built with AI assistance. I labelled the data, trained Koma, made the design decisions, and tested the site on
-real phones. The labels for the unseen show are the one exception, as noted above.
+Built with AI assistance. I labelled the first 7 clips, trained Koma, made the design decisions, and tested the site on
+real phones.

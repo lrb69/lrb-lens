@@ -16,6 +16,9 @@ from web.signing import scramble
 
 EACH_VISITOR = 10  # questions a day for one visitor
 WHOLE_SITE = 130   # questions a day for everyone
+EACH_UPLOADS = 2   # clips a day that one visitor can upload
+ALL_UPLOADS = 40   # and everyone together. Measuring uses the server's free time, not Gemini
+BIG_UPLOADS = 15   # of those can be over 4 MB. Together they stay inside the free 10 GB a month of Vercel Blob
 GEMINI_CALLS = 450  # Gemini allows about 500 a day for free. One question uses about 3, and at most about 10
 SAVED = Path("results/usage.json")
 one_at_a_time = threading.Lock()
@@ -25,6 +28,10 @@ ALL_USED = (f"That's all {EACH_VISITOR} of your questions for today! Come back t
             "The suggested questions still work.")
 SITE_FULL = ("Lots of people have asked me things today, so I'm out of answers until tomorrow. "
              "The suggested questions still work.")
+UPLOADS_USED = f"That's your {EACH_UPLOADS} clips for today! Come back tomorrow for more."
+UPLOADS_FULL = "Lots of people have uploaded clips today, so Koma is resting until tomorrow."
+BIG_FULL = "Today's big uploads are all used. Try a clip under 4 MB, or come back tomorrow."
+NO_UPLOADS = "Uploads aren't working right now. Try again in a little while."
 NO_COUNTS = "I can't answer right now. Try again in a little while. The suggested questions still work."
 
 
@@ -113,6 +120,46 @@ def give_back(address):
         counts.add(visitor=-1, everyone=-1, name=name_for(address))
     except Exception as error:
         print(f"Could not give a question back: {error!r}", flush=True)
+
+
+def use_upload(address, big=False):
+    """Take one upload from this visitor. Returns how many are left, or why they can't upload.
+
+    Uploads are counted like questions, under names of their own, so the two never mix."""
+    name = f"upload-{name_for(address)}"
+    try:
+        if big and counts.add(name="uploads-big")[0] >= BIG_UPLOADS:
+            return None, BIG_FULL
+        mine, _, _ = counts.add(visitor=1, name=name)
+        if mine <= EACH_UPLOADS:
+            together, _, _ = counts.add(visitor=1, name="uploads-everyone")
+            if together <= ALL_UPLOADS:
+                if big:  # never given back, because the free space is used either way
+                    counts.add(visitor=1, name="uploads-big")
+                return EACH_UPLOADS - mine, None
+            counts.add(visitor=-1, name="uploads-everyone")
+        counts.add(visitor=-1, name=name)
+    except Exception as error:  # if we can't count, we don't measure
+        print(f"Could not count an upload: {error!r}", flush=True)
+        return None, NO_UPLOADS
+    return None, UPLOADS_USED if mine > EACH_UPLOADS else UPLOADS_FULL
+
+
+def first_time(stored):
+    """True once for each stored clip, so one upload can't be measured again and again."""
+    try:
+        return counts.add(visitor=1, name=f"stored-{stored[-20:]}")[0] == 1
+    except Exception as error:
+        print(f"Could not check a stored clip: {error!r}", flush=True)
+        return False
+
+
+def give_upload_back(address):
+    try:
+        counts.add(visitor=-1, name=f"upload-{name_for(address)}")
+        counts.add(visitor=-1, name="uploads-everyone")
+    except Exception as error:
+        print(f"Could not give an upload back: {error!r}", flush=True)
 
 
 def count_gemini():

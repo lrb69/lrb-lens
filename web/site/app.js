@@ -273,7 +273,7 @@ async function choose(next) {
 
   const folder = `clips/${clip.id}/`;
   const loading = [1, 2, 3].map(async (n) => {
-    const picture = await loadPicture(`${folder}picture${n}.jpg`);
+    const picture = await loadPicture(clip.stills?.[n - 1] ?? `${folder}picture${n}.jpg`);
     if (clip !== next) return;               // they picked another clip while this one loaded
     pictures[n - 1] = picture;
     redraw();                                // show each picture as soon as it arrives
@@ -282,9 +282,12 @@ async function choose(next) {
   if (clip !== next) return;
   try {
     // Load the whole video first, so jumping to any frame is instant
-    const answer = await fetch(folder + (smallPhone && clip.phone ? clip.phone : clip.video));
-    if (!answer.ok) throw new Error(answer.status);
-    const file = await download(answer, () => clip === next);
+    let file = clip.file;                    // a visitor's own clip is already here
+    if (!file) {
+      const answer = await fetch(folder + (smallPhone && clip.phone ? clip.phone : clip.video));
+      if (!answer.ok) throw new Error(answer.status);
+      file = await download(answer, () => clip === next);
+    }
     if (clip !== next) return;
     URL.revokeObjectURL(video.src);
     video.src = URL.createObjectURL(file);
@@ -306,7 +309,7 @@ function buildClipPicker() {
     button.append(name);
     if (one.video) {
       const picture = new Image();
-      picture.src = `clips/${one.id}/small.jpg`;
+      picture.src = one.stills?.[0] ?? `clips/${one.id}/small.jpg`;
       picture.alt = "";
       const shot = one.shots.filter((start) => start <= one.pictures[0]).length - 1;
       picture.style.filter = `grayscale(1) brightness(${1.1 / one.looks[shot].bright}) contrast(1.3)`;
