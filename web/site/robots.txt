@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://lrb-lens.vercel.app/sitemap.xml
