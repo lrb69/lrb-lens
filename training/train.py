@@ -1,7 +1,7 @@
 """Train the network on your labelled clips:  python -m training.train
 
 It first hides one clip at a time, trains on the rest and tests on the hidden clip.
-Then it trains on every labelled clip, except the test clips, and saves models/timing_model.pt.
+Then it trains on all 7 clips and saves models/timing_model.pt. The version for fire is made by train_fire.py.
 """
 import sys
 from pathlib import Path
@@ -10,13 +10,12 @@ import numpy as np
 import torch
 
 from lens import rules
-from lens.labels import load_labels
+from lens.labels import TEST_CLIPS, load_labels
 from lens.measure import measure
 from lens.network import MODEL_FILE, predict, train_on, windows
 from lens.video import read_frames
 
-# Koma never learns from these, so they can show how well it does on clips it hasn't seen
-TEST_CLIPS = ("new_fight.mp4", "test_calm.mp4", "test_demonslayer.mp4", "test_fight.mp4")
+FIRE_CLIPS = ("ff_106.mp4",)  # only Koma for fire learned from this one, in train_fire.py
 
 
 def load_clips():
@@ -25,6 +24,9 @@ def load_clips():
     for name in sorted({clip for clip, _ in labels}):
         if name in TEST_CLIPS:
             print(f"Skipping {name}: kept for testing")
+            continue
+        if name in FIRE_CLIPS:
+            print(f"Skipping {name}: only used for Koma for fire")
             continue
         path = Path("clips") / name
         mine = {i: v == "new" for (c, i), v in labels.items() if c == name and v in ("new", "held")}

@@ -7,7 +7,7 @@
 The trained model, Koma, is on Hugging Face in two versions, one for most clips and one for fire and smoke:
 [HailLRBSama/koma](https://huggingface.co/HailLRBSama/koma)
 
-![Lrb-Lens showing a Superman clip as a manga page, with a timing strip and a bar for each character below](docs/fight-page.jpg)
+![Lrb-Lens showing a Jujutsu Kaisen fight as a manga page, with a timing strip and a bar for each character below](docs/jjk-fight-page.jpg)
 
 Animation is drawn, and artists choose how long each drawing stays on screen. A new drawing in
 every frame ("on ones") looks smooth and fast. Holding each one for two or three frames ("twos",
@@ -24,17 +24,24 @@ every frame ("on ones") looks smooth and fast. Holding each one for two or three
 - **Checks his numbers.** Code compares every number about a clip with the measurements before you see it, and the page
   says when his first try didn't pass
 - **Times your own clip.** Upload up to 10 seconds, tick a box if it has lots of fire or smoke, and Koma measures it live
+- **Full screen.** The whole clip fills the screen, with the timing strip over the bottom, which fades when the mouse is
+  still. Space plays, and the arrow keys go one drawing at a time. iPhones only allow full screen for plain videos, and this
+  one is drawn on a canvas, so there the page itself changes to fill the screen
 - **Explains itself.** A short, skippable tour shows what each part does. I added it after the first person to try the
   site found it overwhelming
 - **Three looks:** Fight page, Flashback and Shoujo petals. It works on laptops, Android and iPhone
 
 | Ask Lrb | Try your own clip |
 |---|---|
-| ![The chat, answering which shot moves fastest](docs/chat-page.jpg) | ![The upload box, with Koma halfway through measuring a clip](docs/upload.jpg) |
+| ![The chat, answering whether the fight ever uses ones](docs/jjk-chat.jpg) | ![The upload box, with Koma halfway through measuring a clip](docs/jjk-upload.jpg) |
 
 | Flashback | Shoujo petals |
 |---|---|
-| ![The black Flashback look](docs/flashback-page.jpg) | ![The pink Shoujo petals look](docs/shojo-page.jpg) |
+| ![The black Flashback look](docs/jjk-flashback.jpg) | ![The pink Shoujo petals look](docs/jjk-shojo.jpg) |
+
+**Full screen**
+
+![The whole clip in full screen, with the timing strip over the bottom](docs/jjk-full-screen.jpg)
 
 ## How it works
 
@@ -111,6 +118,10 @@ pairs from 21 clips.
 | Calm scene | 76 | 75 | 75 |
 | **All 4 new clips** | 404 | 73.8% | **87.1%** |
 | 3 older test clips | 385 | **94.8%** | 92.7% |
+
+The code is in `training/train_fire.py`. It measures the 21 clips, trains the same five small networks with 22 numbers
+instead of 14, saves the model and prints the scores for each test clip. I ran it again from the start, and it made exactly the
+same model as the one on the site.
 
 Neither is better everywhere, so visitors choose with a tick box. I tried switching by colour instead. It looked perfect on
 the training clips and failed on the test clips. Heavy fire is still hard: always answering "held" would get 99 of those
@@ -260,8 +271,9 @@ With Google less busy, one live answer took 1.2 seconds. These are single tries,
 
 ## Keeping it safe
 
-The Gemini key stays on the server, and the build stops if a key is found in the files to publish. Visitors get 10
-questions a day, and the whole site stops at 450 Gemini calls, so the free limit can't be used up. Suggested questions have saved answers that cost nothing.
+The Gemini key stays on the server, and the build stops if a key is found in the files to publish. Each
+visitor gets 10 questions a day, and the whole site gets 130. It also stops at 450 Gemini calls a day, because one question can
+need several, so the free limit can't be used up. Suggested questions have saved answers that cost nothing and don't count.
 
 A copy of the site was attacked on purpose before publishing. Fifteen questions that failed on purpose used 45 Gemini
 calls without counting once, so now they count. Broken requests are refused, and Lrb's answers are signed so
@@ -360,7 +372,8 @@ GEMINI_API_KEY=your-key-here
 | `python -m tests.ask_questions` | Test the agent. The questions are about my clips, so change them for yours |
 | `python -m tests.one_or_team` | One agent against the team, about 20 minutes on the free limit |
 | `python -m training.label clips/my_clip.mp4` | Label a clip by hand |
-| `python -m training.train` | Train Koma again on every labelled clip except the test clips |
+| `python -m training.train` | Train Koma again on its 7 clips |
+| `python -m training.train_fire` | Train Koma for fire on its 21 clips, and compare both versions on the test clips |
 | `python -m training.export` | Save Koma in the light form that the live site uses |
 | `python -m training.score clips/my_clip.mp4` | Score Koma on a labelled clip |
 
@@ -379,10 +392,9 @@ licence doesn't cover them.
 
 ## Credits and note
 
-The pictures on this page are from *Superman: Terror on the Midway* (1942), directed by Dave Fleischer and
-made by Fleischer Studios. The website also shows short clips from *Jujutsu Kaisen* (animated by MAPPA, manga
-by Gege Akutami) and *Sword of the Stranger* (directed by Masahiro Ando, made by Bones). Every clip belongs
-to its creators.
+The pictures on this page are from *Jujutsu Kaisen* (animated by MAPPA, manga by Gege Akutami, published by Shueisha). The
+website also shows short clips from *Sword of the Stranger* (directed by Masahiro Ando, made by Bones) and *Superman: Terror
+on the Midway* (1942, directed by Dave Fleischer, made by Fleischer Studios). Every clip belongs to its creators.
 
 Built with AI assistance. I labelled the first 7 clips, trained Koma, made the design decisions, and tested the site on
 real phones.

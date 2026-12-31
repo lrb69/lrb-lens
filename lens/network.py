@@ -12,7 +12,6 @@ REACH = 4       # look at 4 pairs before and 4 pairs after
 EPOCHS = 60
 MODELS = 5      # train 5 networks and average them, for steadier answers
 
-
 INPUTS = len(NAMES) * 3 + 1
 
 
@@ -30,10 +29,10 @@ def windows(measured):
     return np.concatenate([x[places.clip(0, count - 1)], inside], axis=2).astype(np.float32)
 
 
-def build_network():
+def build_network(inputs=INPUTS):     # the fire version has 8 more measurements, so it has more inputs
     return nn.Sequential(
         # Look for rhythms, such as busy-quiet-busy, across neighbouring pairs
-        nn.Conv1d(INPUTS, 24, 3, padding=1), nn.ReLU(),
+        nn.Conv1d(inputs, 24, 3, padding=1), nn.ReLU(),
         nn.Conv1d(24, 24, 3, padding=1), nn.ReLU(),
         nn.Flatten(), nn.Dropout(0.3),
         nn.Linear(24 * (2 * REACH + 1), 1),
@@ -42,7 +41,7 @@ def build_network():
 
 def train_one(x, y, weights, seed):
     torch.manual_seed(seed)
-    network = build_network()
+    network = build_network(x.shape[1])
     optimizer = torch.optim.AdamW(network.parameters(), lr=0.002, weight_decay=0.01)
     loss_fn = nn.BCEWithLogitsLoss(reduction="none")
     for _ in range(EPOCHS):
@@ -73,7 +72,7 @@ def predict(model, measured_windows):
     x = (torch.tensor(measured_windows) - model["middle"]) / model["spread"]
     chances = []
     for weights in model["networks"]:
-        network = build_network()
+        network = build_network(x.shape[2])
         network.load_state_dict(weights)
         with torch.no_grad():
             chances.append(torch.sigmoid(network.eval()(x.transpose(1, 2)).squeeze(1)))
