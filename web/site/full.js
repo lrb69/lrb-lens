@@ -47,13 +47,16 @@ function setFull(on) {
 fullButton.onclick = () => setFull(!isFull());
 
 // A finger on the clip shows or hides the controls. A mouse shows them by moving, and a click plays or pauses
+// Safari doesn't always say, or says wrongly, whether a click was a finger. It is right when the press starts
+let pressedWith = "mouse";
 const onClip = (event) => event.target === find("screen") || event.target === stage;
 for (const kind of ["pointermove", "pointerdown"]) document.addEventListener(kind, (event) => {
+  if (kind === "pointerdown") pressedWith = event.pointerType;
   if (isFull() && (event.pointerType === "mouse" || !onClip(event))) wake();
 });
 stage.addEventListener("click", (event) => {
   if (!isFull() || !onClip(event)) return;
-  if (event.pointerType === "mouse") play.click();
+  if (pressedWith === "mouse") play.click();
   else if (document.body.classList.contains("quiet")) wake();
   else { clearTimeout(resting); document.body.classList.add("quiet"); }
 });

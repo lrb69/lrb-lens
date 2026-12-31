@@ -20,6 +20,7 @@ let pictures = [];      // the cover and the two small pictures
 let started = false;    // false while the cover is still up
 let wanted = null;      // the frame to jump to once the video finishes its last jump
 let starting = 0;       // when Play was pressed, until the video really moves
+let startedAt = 0;      // where in the video that was, in seconds
 let manga = true;       // dots, or the original colours
 
 // Problems are shown in words, even where the button is only an icon
@@ -86,6 +87,7 @@ function redraw() {
 
 // The browser calls this each time it shows a new frame of the video
 function onVideoFrame(_, info) {
+  if (!video.paused && info.mediaTime > startedAt) starting = 0;     // it really moves, and some browsers are slow to say so
   if (started && clip) {
     const frame = Math.min(Math.floor(info.mediaTime * clip.fps + 0.05), clip.frames - 1);
     drawScreen?.(video, lookAt(frame), { dots: manga });
@@ -133,6 +135,7 @@ function togglePlay() {
   if ((!started && video.currentTime > 0) || video.ended) video.currentTime = 0;
   started = true;
   starting = performance.now();
+  startedAt = video.currentTime;
   video.play().catch(() => { starting = 0; showPlayButton(); });   // it couldn't start, so the button says Play
 }
 
