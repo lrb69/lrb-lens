@@ -120,7 +120,7 @@ pairs from 21 clips.
 | 3 older test clips | 385 | **94.8%** | 92.7% |
 
 The code is in `training/train_fire.py`. It measures the 21 clips, trains the same five small networks with 22 numbers
-instead of 14, saves the model and prints the scores for each test clip. I ran it again from the start, and it made exactly the
+instead of 14, saves the model and prints the scores for each test clip. Running it again from the start made exactly the
 same model as the one on the site.
 
 Neither is better everywhere, so visitors choose with a tick box. I tried switching by colour instead. It looked perfect on
@@ -385,10 +385,10 @@ Ideas on pan correction and cadence came from studying
 [Ai_Anime_True_60fps](https://github.com/Godzilla9199/Ai_Anime_True_60fps) and
 [Chen and Zwicker, 2022](https://arxiv.org/abs/2111.12792). No code was copied from them.
 
-## Licence
+## License
 
-The code and both versions of Koma are under the [MIT licence](LICENSE). The anime clips and pictures are not mine, so the
-licence doesn't cover them.
+The code and both versions of Koma are under the [MIT License](LICENSE). The anime clips and pictures are not mine, so the
+license doesn't cover them.
 
 ## Credits and note
 
