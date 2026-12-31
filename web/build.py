@@ -23,7 +23,7 @@ from web.settings import HEADERS
 LIVE = Path("live")
 CODE = ["server.py", "lens/__init__.py", "lens/agent.py", "lens/checker.py", "lens/tools.py", "lens/timing.py",
         "lens/measure.py", "lens/light.py", "lens/lines.py", "lens/rules.py", "lens/scenes.py", "lens/shots.py", "lens/video.py", "web/app.py", "web/chat.py",
-        "web/limits.py", "web/prepare.py", "web/settings.py", "web/signing.py", "web/storage.py", "web/titles.py", "web/upload.py", "web/clips.json",
+        "web/limits.py", "web/prepare.py", "web/settings.py", "web/signing.py", "web/storage.py", "web/upload.py", "web/clips.json",
         "models/koma.npz", "models/koma_fire.npz"]
 
 PYPROJECT = """[project]

@@ -81,7 +81,9 @@ function makeManga(canvas) {
 
   // focus says which part to keep when the picture is cropped: 0 is left, 1 is right
   return function draw(source, look, { dots = true, focus = 0.5 } = {}) {
-    const sharp = Math.min(window.devicePixelRatio || 1, 2);
+    // Sharp screens get up to twice the pixels, but a full 4K screen of them would slow the video down
+    const most = Math.sqrt(3e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight));
+    const sharp = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, most));
     const width = Math.round(canvas.clientWidth * sharp), height = Math.round(canvas.clientHeight * sharp);
     const wide = source.videoWidth || source.naturalWidth, high = source.videoHeight || source.naturalHeight;
     if (!width || !height || !wide || !high) return;

@@ -12,8 +12,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 
-from web import limits, storage, titles, upload
-from web.chat import Lrb, read_question, read_saved_answers, tidy
+from web import limits, storage, upload
+from web.chat import Lrb, read_question, read_saved_answers
 from web.prepare import HERE
 from web.settings import LIVE
 from web.signing import sign, sign_report
@@ -178,7 +178,7 @@ async def fetch_stored(request, visitor):
 
 
 @app.post("/api/measure")
-async def measure(request: Request, fire: bool = False, anime: str = ""):
+async def measure(request: Request, fire: bool = False):
     """A visitor's own clip. Koma's progress comes back in pieces, one per line, and then the timing."""
     # Asking for a video type stops other websites from sending clips here through a visitor's browser
     visitor, free, left, big = address_of(request), is_owner(request), None, False
@@ -202,7 +202,6 @@ async def measure(request: Request, fire: bool = False, anime: str = ""):
         news, loop, stop = asyncio.Queue(), asyncio.get_running_loop(), threading.Event()
 
         steps = []  # how far it got
-        looking, heard = None, 0
 
         def tell(one):
             steps.append(one)
@@ -222,19 +221,13 @@ async def measure(request: Request, fire: bool = False, anime: str = ""):
         try:
             while True:
                 one = await news.get()
-                heard += 1
                 if one.pop("give_back", False) and not free:
                     if big:  # its place in the site's 15 a day is gone, so it counts for this visitor too
                         one["problem"] += " Clips over 4 MB count even when they don't work."
                     else:
                         await asyncio.to_thread(limits.give_upload_back, visitor)
-                # The name is looked up while Koma works, but only once the upload can't be given back any more.
-                # So junk files never reach AniList, and nobody can cause more than 2 lookups a day
-                if looking is None and ("clip" in one or ("done" in one and heard >= 3)):
-                    looking = asyncio.create_task(asyncio.to_thread(titles.look_up, tidy(anime)[:titles.LONGEST]))
                 if "clip" in one:
                     one["clip"]["signature"] = sign_report(one["clip"]["report"])  # so nobody can change it
-                    one["clip"]["anime"], one["clip"]["japanese"] = await looking
                     if left is not None:
                         one["left"] = left
                 yield json.dumps(one) + "\n"

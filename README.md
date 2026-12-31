@@ -136,7 +136,7 @@ same answer as PyTorch on all 3,862 frame pairs I compared.
   A clip over 4 MB counts even if it fails, so one visitor can't use up all 15
 - **Lrb and uploads.** Gemini never gets the video. Lrb gets only Koma's report, which the server signed so that nobody can
   change it, and the claim checker works as usual. He can't say who is in an uploaded clip
-- **The name.** The anime's name is looked up on AniList, which corrects small typos and gives the official Japanese title
+- **The name.** Visitors can type a name for their clip, and it goes on the book's spine exactly as they typed it
 
 ## Scene notes: who is on screen
 
@@ -306,7 +306,7 @@ lrb-lens/
 │   ├── build.py                                  makes the folder that goes live
 │   ├── chat.py, save_answers.py, answers.json    the chat with Lrb
 │   ├── storage.py                                where clips over 4 MB wait on the live site
-│   ├── upload.py, titles.py                      measuring a visitor's clip, and the anime's name from AniList
+│   ├── upload.py                                 measuring a visitor's clip
 │   ├── limits.py, signing.py                     limits and signatures
 │   └── site/                                     the page itself
 ├── scenes/         who is on screen: look.py asks Gemini, check.py is the page to correct it

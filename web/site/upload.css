@@ -5,6 +5,7 @@
 .how:hover, .how:focus-visible { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .how { animation: none !important; } }
 @media (hover: hover) and (min-width: 981px) { :root .stage .controls .how:hover { background: var(--mark); color: var(--fill); }
+  .corner .how:hover { background: var(--mark); color: #fff; } .corner .how:hover svg { fill: #fff; } .corner .how:hover path { stroke: var(--mark); } .corner .how:hover .dot { fill: var(--mark); }
   .controls .how:hover svg { fill: var(--fill); } .controls .how:hover path { stroke: var(--mark); } .controls .how:hover .dot { fill: var(--mark); } }
 
 /* On wide screens both buttons are on the clip, beside Ask Lrb, and all of them are a little smaller */
@@ -16,6 +17,12 @@
   .controls .play, .controls .ask-here, .controls .extra { min-height: 46px; padding: 0 18px; border-width: 2px; border-radius: 23px; font-size: 17px; white-space: nowrap; }
   .controls .extra { padding: 0 15px; font-size: 15.5px; }
   .controls .sound:not(:disabled) { width: 46px; min-height: 46px; }
+  [data-look="fight"] .controls .extra { display: none; }
+  [data-look="fight"] .corner { position: absolute; z-index: 5; right: calc(50 * var(--u)); top: 100%; transform: translateY(-62%); display: flex; gap: 8px; }
+  .corner button { display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 15px; border: 4px solid #0b0b0b; background: #fff; color: #0b0b0b; font-size: 16px; white-space: nowrap; }
+  .corner .how { --mark: #d4001f; padding-left: 9px; border-color: var(--mark); color: var(--mark); }
+  .corner .how path { fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; }
+  .corner .how .dot { fill: #fff; }
   /* How it works has its own colours and a question mark, so newcomers find it first */
   .controls .how { --fill: #fff; --mark: #e60023; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 8px; background: var(--fill); color: var(--mark); border-color: var(--mark) !important; }
   .how svg { flex: none; width: 27px; fill: var(--mark); }
@@ -39,6 +46,7 @@
   [data-look="fight"] .timing { margin-top: 24px; padding-top: 14px; }
   [data-look="shojo"] .timing { padding-top: 6px; }
 }
+.corner, .chatting .corner { display: none; }
 .clips button { flex-shrink: 0; }
 @media (min-width: 981px) {      /* a sixth clip has to fit in the same space */
   [data-look="fight"] .clips:has(> :nth-child(6)) button { width: calc(99 * var(--u)); }
@@ -56,10 +64,10 @@
 .choose:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 .choose strong { font-size: 19px; overflow-wrap: anywhere; }
 .choose span { font-size: 15px; }
-.anime { display: grid; gap: 6px; }
-.anime small { font-size: 15px; opacity: 0.85; }
-.anime input { width: 100%; height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--round); background: var(--button); color: var(--ink); font: inherit; }
-.anime input::placeholder { color: inherit; opacity: 0.6; }
+.clip-name { display: grid; gap: 6px; }
+.clip-name small { font-size: 15px; opacity: 0.85; }
+.clip-name input { width: 100%; height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--round); background: var(--button); color: var(--ink); font: inherit; }
+.clip-name input::placeholder { color: inherit; opacity: 0.6; }
 .spine-right { gap: 12px; }
 .spine-right .names { min-height: 0; }
 #spine-japanese { max-height: 100%; overflow: hidden; font-size: calc(1.6em * var(--fit, 1)); }

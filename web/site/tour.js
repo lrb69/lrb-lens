@@ -16,7 +16,7 @@ const STOPS = [
   { show: () => [find("clips"), find("looks")], title: "Fights and looks", apart: true,
     words: "Pick another fight here, or change the style of the whole page." },
   { show: () => [...document.querySelectorAll(".try")].filter(visible), title: "Try your own clip",
-    words: "Got a short clip of your own? Upload it, and my friend Koma finds every new drawing in it. Type the anime's name too, and it goes on the spine of the book." },
+    words: "Got a short clip of your own? Upload it, and my friend Koma finds every new drawing in it. Give it a name too, and it goes on the right side of the book's spine." },
   { show: () => [document.querySelector(".ask-here"), find("ask-lrb")].filter(visible).slice(0, 1), title: "Ask me anything",
     words: () => (clip.mine
       ? "Want to know where the longest hold is, or when the timing changes? Ask me. I only get the timing of your clip, so I can't see who is in it."

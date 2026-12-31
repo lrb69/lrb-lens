@@ -121,7 +121,7 @@ footer p:not(.links) a { color: inherit; }
 .links a { display: flex; align-items: center; text-decoration: none; }
 
 /* ---------- Smaller screens: the play button becomes a round icon ---------- */
-@media (max-width: 1000px) {
+@media (max-width: 980px) {
   .sound:not(:disabled) { width: 48px; min-height: 48px; }
   .play:not(.message) { width: 60px; min-height: 60px; padding: 0; border-radius: 50%; font-size: 0; }
   .play:not(.message)::before { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 24px; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }

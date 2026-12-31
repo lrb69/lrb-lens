@@ -18,6 +18,8 @@
   .art { display: grid; grid-template-columns: 2.1fr 1fr; grid-template-rows: 1fr 1fr; gap: calc(20 * var(--u)); }
   .stage { grid-row: 1 / 3; aspect-ratio: 16 / 9; }
   .started #screen { inset: 0; margin: auto; width: auto; height: auto; aspect-ratio: var(--shape); max-width: 100%; max-height: 100%; }
+  --panel: 16 / 9;                 /* the shape of the stage, so the whole clip is as big as it can be inside it */
+  body:not(.chatting) .started #screen { width: min(100%, 100% * var(--shape) / (var(--panel))); }
   .title { position: absolute; inset: auto 0 0 0; padding: calc(140 * var(--u)) 0 calc(20 * var(--u)) calc(46 * var(--u));
     background: linear-gradient(transparent, rgb(0 0 0 / 0.85) 75%, #000); }
   .title h1 { font-size: calc(104 * var(--u)); letter-spacing: -0.03em; }
@@ -32,8 +34,7 @@
   .question { font-size: 24px; }
   .short-answer { display: none; }
   .long-answer, .now-word { font-weight: 800; font-size: clamp(26px, 2.65cqw, 34px); line-height: 1.32; }
-  .answer button { margin: 18px 16px 8px 0; }
-  .stamp { font-size: 16px; white-space: nowrap; }
+  .stamp { display: inline-block; margin-top: 12px; font-size: 16px; white-space: nowrap; }
   .now { border-left: 1.5px solid #6e6e6e; padding-left: calc(30 * var(--u)); }
   .steps { margin-top: 18px; }
 
@@ -42,6 +43,7 @@
   footer { margin: 40px var(--edge) 0; padding: 32px 0 56px; border-top: 1.5px solid #6e6e6e; }
 
   @media (max-width: 980px) {
+    --panel: 4 / 3.3;
     .art { display: flex; flex-wrap: wrap; gap: 10px; }
     .stage { flex: 0 0 100%; aspect-ratio: 4 / 3.3; }
     .still { flex: 1 1 0; width: 0; height: 140px; min-height: 0; }

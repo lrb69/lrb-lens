@@ -1,7 +1,7 @@
 // Visitors can see how their own clip is timed. Koma measures it on the server, which deletes it straight away.
 // The page plays the copy that never left the visitor's computer. It uses app.js and chat.js.
 
-const box = find("upload"), pick = find("upload-file"), fire = find("upload-fire"), anime = find("upload-anime");
+const box = find("upload"), pick = find("upload-file"), fire = find("upload-fire"), clipName = find("upload-clip-name");
 const send = find("upload-send"), bar = find("upload-bar"), news = find("upload-news");
 const BIGGEST = 20_000_000, STRAIGHT = 4_000_000, LONGEST = 10;     // the same as in upload.py
 
@@ -23,7 +23,7 @@ function showProgress(percent) {
 function noneLeft(why) {
   usedUp = why;
   picked = null;
-  pick.disabled = fire.disabled = anime.disabled = send.disabled = true;
+  pick.disabled = fire.disabled = clipName.disabled = send.disabled = true;
   sayNews(why, true);
 }
 
@@ -127,7 +127,7 @@ function store(file, { to, headers }, signal) {
 
 async function measure() {
   if (!picked || sending) return;
-  const file = picked;
+  const file = picked, name = clipName.value.trim().replace(/\s+/g, " ");      // exactly what they typed
   sending = new AbortController();
   send.disabled = pick.disabled = fire.disabled = true;
   sayNews("Sending your clip…");
@@ -137,7 +137,7 @@ async function measure() {
     const where = file.size > STRAIGHT ? await askWhere(file) : { straight: true };
     if (where.problem) throw new Refused(where.problem, where.used_up);
     if (!where.straight) await store(file, where, sending.signal);
-    const reply = await fetch(`api/measure?fire=${fire.checked}&anime=${encodeURIComponent(anime.value.trim())}`, {
+    const reply = await fetch(`api/measure?fire=${fire.checked}`, {
       method: "POST", signal: sending.signal,
       headers: { "Content-Type": where.straight ? kindOf(file) : "application/json" },
       body: where.straight ? file : JSON.stringify({ stored: where.stored, signature: where.signature }),
@@ -159,7 +159,7 @@ async function measure() {
       }
     }
     if (result) {
-      await showClip(file, result);
+      await showClip(file, name, result);
       startAgain();
       if (result.left === 0) usedUp = "That's your 2 clips for today! Come back tomorrow for more.";
     }
@@ -196,7 +196,7 @@ function takePicture(probe, frame, fps) {
   });
 }
 
-async function showClip(file, { clip: timing, left }) {
+async function showClip(file, name, { clip: timing, left }) {
   const { drawings, frames, fps } = timing;
   const stays = drawings.map((from, n) => (drawings[n + 1] ?? frames) - from);
   const held = Math.max(...stays), at = drawings[stays.indexOf(held)];
@@ -208,11 +208,11 @@ async function showClip(file, { clip: timing, left }) {
 
   const others = clips.filter((one) => !one.mine), frameWord = held === 1 ? "frame" : "frames";
   const mine = {
-    ...timing, id: "your-clip", mine: true, given: timing.anime, label: "Your clip", title: timing.anime || "Your clip", japanese: timing.japanese || "あなたのクリップ",
+    ...timing, id: "your-clip", mine: true, given: name, label: "Your clip", title: name || "Your clip", japanese: "あなたのクリップ",
     volume: others.length + 1, file, stills, pictures: wanted, video: file.name, width, height, sound: true, cast: [],
     ask: ["Is it mostly on ones or twos?", "Where is the longest hold?", "Does the timing change?"],
     question: "Which drawing is held longest?", answer: `The one at frame ${at}. It stays for ${held} ${frameWord}.`,
-    short_answer: [`The one at frame ${at}. It stays for`, `${held} ${frameWord}.`], answer_frame: at,
+    short_answer: [`The one at frame ${at}. It stays for`, `${held} ${frameWord}.`],
   };
   const uploads = left === undefined ? "" : left ? ` You have ${left} upload left today.` : " That was your last upload for today.";
   mine.note = [...timing.notes, `Koma measured this just now and can make mistakes, so check it by eye.${uploads}`].join(" ");

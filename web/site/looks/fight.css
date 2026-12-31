@@ -20,6 +20,9 @@
   .stage { position: absolute; left: var(--edge); top: 0; width: calc(800 * var(--u)); height: 100%; background: #0b0b0b;
     clip-path: polygon(0 0, 100% 0, 87.5% 100%, 0 100%); }
   .started #screen { inset: 0 12.5% 0 0; margin: auto; width: auto; height: auto; aspect-ratio: var(--shape); max-width: 87.5%; max-height: 100%; }
+  @media (min-width: 981px) {      /* the clip fills the panel, so its sides are cropped a little. Phones show all of it */
+    .started #screen { inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; aspect-ratio: auto; }
+  }
   .still { position: absolute; min-height: 0; }
   #still-1 { left: calc(802 * var(--u)); top: 0; width: calc(446 * var(--u)); height: calc(300 * var(--u)); clip-path: polygon(11.2% 0, 100% 0, 100% 100%, 0 86%); }
   #still-2 { display: none; }
@@ -45,7 +48,6 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='684 278 564 242'%3E%3Cpattern id='d' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='4.5' cy='4.5' r='1.7' fill='%230b0b0b'/%3E%3C/pattern%3E%3Cpath d='M804 284 1242 326V514H760Z' fill='url(%23d)'/%3E%3Cpath d='M812 350H1216L1182 492H778L789 444 694 400 801 396Z' fill='%23fff' stroke='%23fff' stroke-width='17'/%3E%3Cpath d='M812 350H1216L1182 492H778L789 444 694 400 801 396Z' fill='%23fff' stroke='%230b0b0b' stroke-width='5'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
   .short-answer strong { display: block; font: var(--title-font); font-size: calc(64 * var(--u)); line-height: 1.12; letter-spacing: 0.01em; color: #d4001f; }
   .stamp { position: absolute; z-index: 5; right: calc(28 * var(--u)); top: calc(14px + 288 * var(--u)); padding: 0.4em 0.9em; background: #0b0b0b; color: #fff; font-size: max(13px, calc(17 * var(--u))); transform: rotate(5.4deg); }
-  .answer button { position: absolute; z-index: 5; right: calc(50 * var(--u)); top: calc(14px + 520 * var(--u)); transform: translateY(-62%); min-height: 44px; padding: 0 18px; border: 4px solid #0b0b0b; background: #e60023; color: #fff; }
 
   .timing { margin: 26px var(--edge) 0; padding: 18px 18px 14px; background: #0b0b0b; color: #fff; display: flex; flex-direction: column; gap: 10px; }   /* the strip comes first, close to the clip */
   .captions { margin: 0; }
@@ -81,11 +83,10 @@
     .started #screen { inset: 0; max-width: 100%; }
     #still-1 { grid-row: 4; position: static; width: calc(100% - 28px); height: 226px; margin: 0 14px; border: 5px solid #0b0b0b; clip-path: none; }
     .question { grid-row: 4; position: relative; left: auto; top: auto; width: 250px; height: 172px; margin: 12px 0 0 26px; padding: 8px 40px 82px 34px; font-size: 18px; }
-    .short-answer { grid-row: 5; position: relative; left: auto; top: auto; width: auto; height: auto; margin: 0 14px; padding: 46px 26px 50px; border: 5px solid #0b0b0b; font-size: 18px; background: radial-gradient(#0b0b0b 1.6px, transparent 1.9px) 0 0 / 9px 9px #fff; isolation: isolate; }
-    .short-answer::before { content: ""; position: absolute; z-index: -1; inset: 32px 28px 34px; background: #fff; border: 4px solid #0b0b0b; outline: 5px solid #fff; transform: skewX(-8deg); }
+    .short-answer { grid-row: 5; position: relative; left: auto; top: auto; width: auto; height: auto; margin: 0 14px; padding: 46px 26px 44px; border: 5px solid #0b0b0b; font-size: 18px; background: radial-gradient(#0b0b0b 1.6px, transparent 1.9px) 0 0 / 9px 9px #fff; isolation: isolate; }
+    .short-answer::before { content: ""; position: absolute; z-index: -1; inset: 32px 28px 28px; background: #fff; border: 4px solid #0b0b0b; outline: 5px solid #fff; transform: skewX(-8deg); }
     .short-answer strong { font-size: 52px; }
     .stamp { grid-row: 5; position: relative; right: auto; top: auto; justify-self: end; align-self: start; margin-right: 14px; font-size: 15px; transform: none; }
-    .answer button { grid-row: 5; position: relative; right: auto; top: auto; justify-self: center; align-self: end; margin-bottom: 14px; transform: none; }
     .timing { grid-row: 2; margin: 0 14px; padding: 16px 14px; }
     .line { height: 30px; }
     .now { grid-row: 6; width: auto; margin: 0 14px; min-height: 0; padding: 14px; border-width: 5px; grid-template-columns: 1fr; }

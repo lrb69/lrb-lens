@@ -63,6 +63,9 @@ function showFrame(frame) {
   const stays = endOf(now) - clip.drawings[now];
   find("now-word").textContent = TIMINGS[stays] ?? "held";
   find("now-detail").textContent = `This drawing stays for ${stays} frame${stays === 1 ? "" : "s"}`;
+  const word = document.createElement("strong");
+  word.textContent = find("now-word").textContent;
+  find("full-now").replaceChildren(word, ` ${stays} frame${stays === 1 ? "" : "s"}`);      // the same, for full screen
   strip.setAttribute("aria-valuenow", now + 1);
   strip.setAttribute("aria-valuetext", `Drawing ${now + 1} of ${clip.drawings.length}, frame ${frame}`);
 }
@@ -257,7 +260,6 @@ async function choose(next) {
   find("question").textContent = clip.question;
   find("answer").textContent = clip.answer;
   [find("answer-start").textContent, find("answer-end").textContent] = clip.short_answer;
-  find("answer-frame").textContent = `Go to frame ${clip.answer_frame}`;
   find("screen").style.setProperty("--shape", clip.width / clip.height);
   play.classList.remove("message");
   showSoundButton();
@@ -393,7 +395,6 @@ frameBox.onblur = () => {
 play.onclick = togglePlay;
 find("back").onclick = () => step(-1);
 find("next").onclick = () => step(1);
-find("answer-frame").onclick = () => goTo(clip.answer_frame);
 strip.onkeydown = (event) => {
   const moves = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -Infinity, End: Infinity };
   if (!(event.key in moves)) return;

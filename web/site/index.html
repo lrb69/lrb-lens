@@ -53,6 +53,7 @@
   <link rel="stylesheet" href="chat.css">
   <link rel="stylesheet" href="tour.css">
   <link rel="stylesheet" href="upload.css">
+  <link rel="stylesheet" href="full.css">
 </head>
 <body>
   <!-- The two book spines. On a phone they become the bar at the top. -->
@@ -90,15 +91,27 @@
           <button class="extra how"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17"/><path d="M12 13.4a5 5 0 1 1 7.6 4.2c-1.7 1.1-2.6 1.9-2.6 3.6"/><circle class="dot" cx="17" cy="25.8" r="1.9"/></svg>How it works</button>
           <button class="extra try">Try your own clip</button>
         </div>
+        <button class="full-button" id="full" title="Full screen" aria-label="Full screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+            <path class="leave" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+          </svg>
+        </button>
       </div>
       <canvas class="still" id="still-1" role="img" aria-label="A drawing from the fight"></canvas>
       <canvas class="still" id="still-2" role="img" aria-label="Another drawing from the fight"></canvas>
+      <!-- On wide screens the Fight page has these here, so they don't cover the clip -->
+      <div class="corner">
+        <button class="how"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17"/><path d="M12 13.4a5 5 0 1 1 7.6 4.2c-1.7 1.1-2.6 1.9-2.6 3.6"/><circle class="dot" cx="17" cy="25.8" r="1.9"/></svg>How it works</button>
+        <button class="try">Try your own clip</button>
+      </div>
     </section>
 
     <section class="timing" aria-label="Timing">
       <div class="strip" id="strip" role="slider" tabindex="0" aria-label="Drawings in this fight" aria-valuemin="1"></div>
       <div class="cast" id="cast"></div>
       <p class="captions"><span>Each box is one drawing, as wide as its time. The bars show who is in it. Slide to explore</span>
+        <span id="full-now"></span>
         <span id="place"><span id="shot"></span>, frame <input type="number" inputmode="numeric" min="0" id="frame" aria-label="Go to frame"> of <span id="frames"></span></span></p>
       <p id="own-note" hidden></p>
     </section>
@@ -118,7 +131,6 @@
       <div class="answer">
         <p class="long-answer" id="answer"></p>
         <p class="short-answer"><span id="answer-start"></span> <strong id="answer-end"></strong></p>
-        <button id="answer-frame"></button>
         <span class="stamp">Checked by Koma</span>
       </div>
       <div class="now">
@@ -187,9 +199,9 @@
         <span>.mp4 or .webm, up to 10 seconds and 20 MB</span>
         <input type="file" id="upload-file" accept="video/mp4,video/webm,.m4v">
       </label>
-      <label class="anime">
-        <span>Anime name <small>(optional, shown on the book's spine)</small></span>
-        <input id="upload-anime" maxlength="40" autocomplete="off" placeholder="Your clip" enterkeyhint="done">
+      <label class="clip-name">
+        <span>Clip name <small>(optional, shown on the right side of the book's spine)</small></span>
+        <input id="upload-clip-name" maxlength="40" autocomplete="off" placeholder="Your clip" enterkeyhint="done">
       </label>
       <label class="tick">
         <input type="checkbox" id="upload-fire">
@@ -201,7 +213,7 @@
         <button type="button" id="upload-cancel">Cancel</button>
         <button id="upload-send" disabled>Measure my clip</button>
       </div>
-      <p class="small">You can upload 2 clips a day. Your clip is deleted as soon as it's measured, or within a day if you cancel. If you ask Lrb about it, Gemini gets the timing and the name, never the video. The anime's name is looked up on AniList.</p>
+      <p class="small">You can upload 2 clips a day. Your clip is deleted as soon as it's measured, or within a day if you cancel. If you ask Lrb about it, Gemini gets the timing and the name, never the video.</p>
     </form>
   </dialog>
 
@@ -231,5 +243,6 @@
   <script src="chat.js"></script>
   <script src="tour.js"></script>
   <script src="upload.js"></script>
+  <script src="full.js"></script>
 </body>
 </html>

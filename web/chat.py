@@ -242,7 +242,7 @@ def brief(agent, clip, frame, earlier=()):
 def brief_visitor(agent, frame, earlier, title):
     """A new chat about a clip that the visitor uploaded. Everything Lrb knows is Koma's report, so it gets no tools."""
     clip = tools.VISITORS_CLIP
-    named = f'They typed this as the name of the anime, which nobody has checked: "{title}".' if title else ""
+    named = f'They typed this as the name of the clip, which nobody has checked: "{title}".' if title else ""
     chat = agent.new_chat(
         "\n\n".join([NOTE.format(clip=clip, people="  There are none for this clip.", title="an upload", frame=frame,
                                  names=f"{clip} is your clip"), VISITORS_NOTE.format(title=named)]), earlier,

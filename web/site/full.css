@@ -1,0 +1,111 @@
+/* Full screen: the whole clip, with the timing strip under it and nothing else. */
+
+/* The small button at the bottom right of the clip */
+.full-button {
+  position: absolute; z-index: 4; right: 14px; bottom: 14px; display: grid; place-items: center;
+  width: 42px; min-height: 42px; padding: 0; border-width: 2px; border-radius: 50%;
+}
+.full-button svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.full-button .leave, .full .full-button .enter, .chatting .full-button { display: none; }
+.full .full-button .leave { display: block; }
+#full-now { display: none; }
+
+@media (min-width: 981px) {
+  [data-look="fight"] :is(.question, .short-answer) { pointer-events: none; }      /* the bubble's empty edge lies over the button */
+  [data-look="fight"] .full-button { right: calc(14.6% + 4px); bottom: calc(20 * var(--u)); border: 3px solid #0b0b0b; }   /* the panel's edge is slanted */
+  [data-look="flashback"] .full-button { right: calc(24 * var(--u)); bottom: calc(24 * var(--u)); }
+  [data-look="shojo"] .full-button { right: calc(24 * var(--u)); bottom: calc(26 * var(--u)); border: 3px solid #fff; background: #b8145f; color: #fff; }
+  [data-look="shojo"] .controls { gap: 4px; max-width: calc(690 * var(--u) - 48px); }      /* leaves room for it */
+  [data-look="shojo"] .controls button:not(.sound) { padding: 0 8px; }
+}
+/* On phones, Play and the sound button are already in that corner, so it goes to the one above */
+@media (max-width: 980px) { .full-button { bottom: auto; top: 12px; right: 12px; width: 44px; min-height: 44px; } }
+
+/* ---------- While it's open ---------- */
+body.full { display: block; overflow: hidden; }
+body.full > :not(main), body.full main > :not(.art, .timing),
+body.full .art > :not(.stage), body.full :is(.title, .ask-here, .extra, #own-note, .captions > :first-child) { display: none !important; }
+body.full :is(.art, .stage)::before, body.full :is(.art, .stage)::after { content: none; }
+
+:root body.full main {
+  position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; background: var(--paper);
+  display: flex !important; flex-direction: column; gap: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+:root[data-look="fight"] body.full main { background: #0b0b0b; }
+:root body.full .art { flex: 1; min-height: 0; height: auto; display: block; position: relative; }
+:root body.full .stage {
+  position: absolute; inset: 20px 0 62px; width: auto; height: auto; margin: 0; border: 0; aspect-ratio: auto;
+  clip-path: none; overflow: visible; background: none; container-type: size;
+}
+/* As big as it can be with nothing cut off. The buttons are under it, so they never cover the art */
+:root body.full .stage #screen {
+  inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--shape)); height: auto; max-width: none; max-height: none;
+  aspect-ratio: var(--shape); border: 0; border-radius: 0;
+}
+:root.no-manga body.full #screen { display: none; }
+:root body.full .controls { inset: auto auto -56px 18px; flex-flow: row nowrap; max-width: none; gap: 10px; }
+:root body.full .controls button { margin: 0; }
+:root body.full .controls .play:not(.message) { height: 46px; min-height: 46px; }
+:root body.full .full-button { inset: auto 18px -54px auto; }
+
+:root body.full .timing {
+  margin: 0; padding: 6px 18px 12px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 24px;
+}
+body.full .strip { grid-column: 1 / 3; flex-direction: row; gap: 8px; }
+body.full .shot { display: block; flex: var(--frames) 0 0; }
+body.full .shot::before { content: none; }
+body.full .rows { width: 100%; min-width: 0; }
+:root body.full .line { height: 48px !important; }
+body.full .cast { margin: 0; }
+:root body.full .captions { grid-column: 2; margin: 0; justify-content: flex-end; flex-wrap: wrap; gap: 2px 24px; }
+body.full #full-now { display: inline; }
+#full-now strong { font: var(--title-font); font-size: 22px; line-height: 1; margin-right: 6px; text-transform: none; }
+
+@media (max-width: 980px) {
+  :root body.full .controls .play:not(.message) { width: 46px; }
+  body.full .strip { gap: 5px; }
+  body.full .strip :is(.line, .bar) { gap: 0.5px; }
+  body.full .tight :is(.line, .bar) { gap: 0; }
+  body.full .tight .line i { border-width: 1px 0 1px 1px; }
+  [data-look="fight"] body.full .tight .line i:not(.on) { border-right: 0.5px solid #0b0b0b; }      /* white boxes need an edge */
+}
+@media (max-width: 700px) {
+  :root body.full .timing { grid-template-columns: 1fr; }
+  body.full .strip, :root body.full .captions { grid-column: 1; }
+  :root body.full .captions { justify-content: space-between; }
+}
+@media (max-height: 480px) {      /* a phone on its side: the clip gets the room */
+  :root body.full .stage { top: 8px; }
+  :root body.full .line { height: 26px !important; }
+  body.full .cast { display: none; }
+  :root body.full .timing { padding-bottom: 6px; }
+}
+
+/* ---------- Wide screens: the clip fills the screen, and the controls float over it ---------- */
+@media (min-aspect-ratio: 4/3) {
+  :root body.full .stage { inset: 0; container-type: normal; }
+  :root body.full .stage #screen { width: min(100cqw - 2 * var(--gap), (100dvh - 2 * var(--gap)) * var(--shape)); }
+  body.full { --gap: 14px; --bar: rgb(8 8 8 / 0.88); }
+  [data-look="shojo"] body.full { --bar: rgb(255 230 239 / 0.94); }
+  :root body.full .timing {
+    position: absolute; z-index: 3; left: var(--gap); right: var(--gap); bottom: var(--gap);
+    padding: 16px 16px 10px; background: var(--bar);
+  }
+  /* Under the strip: the buttons, then the names, then the words, then the button that leaves */
+  body.full .cast { min-height: 48px; margin-left: 264px; align-items: center; }
+  :root body.full .captions { min-height: 48px; margin-right: 58px; align-items: center; align-content: center; }
+  :root body.full .controls { left: calc(var(--gap) + 16px); bottom: calc(var(--gap) + 11px); }
+  :root body.full .full-button { right: calc(var(--gap) + 16px); bottom: calc(var(--gap) + 13px); }
+
+  /* They fade when the mouse stops, so nothing covers the drawing */
+  body.full :is(.timing, .controls, .full-button) { transition: opacity 0.25s; }
+  body.full.quiet { cursor: none; }
+  body.full.quiet :is(.timing, .controls, .full-button) { opacity: 0; pointer-events: none; }
+}
+@media (min-aspect-ratio: 4/3) and (max-width: 980px) {
+  body.full { --gap: 6px; }
+  :root body.full .timing { padding: 12px 10px 4px; gap: 2px 16px; }
+  :root body.full .controls { left: calc(var(--gap) + 10px); bottom: calc(var(--gap) + 5px); gap: 6px; }
+  :root body.full .full-button { right: calc(var(--gap) + 10px); bottom: calc(var(--gap) + 6px); }
+}
