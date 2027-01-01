@@ -5,8 +5,8 @@ const card = find("card"), shade = find("shade"), rings = find("rings"), invite 
 const visible = (item) => item.getClientRects().length > 0;
 
 const STOPS = [
-  { show: () => [stage], title: () => (clip.mine ? "Your clip" : "The fight"),
-    words: () => `Hi, I'm Lrb! This is ${clip.mine ? "your clip" : "a fight scene"}, turned into a manga page. Press play to watch it move.` },
+  { show: () => [stage], title: "Lrb-Lens: Animation Analyzer",
+    words: () => `Hi, I'm Lrb! I take an anime clip apart, frame by frame, drawing by drawing, and show you why it feels fast or slow. This one's ${clip.mine ? "yours" : "a fight scene"}. Press play!` },
   { show: () => [strip], title: "The boxes",
     words: "Each box is one drawing. The wider the box, the longer that drawing stays. Slide along them and the video follows." },
   { show: () => [document.querySelector(".now")], title: "Ones, twos and threes", counts: true,

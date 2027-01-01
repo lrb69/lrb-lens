@@ -49,9 +49,9 @@
   :is([data-look="fight"], [data-look="shojo"]) .what { margin: 0 14px; padding-right: 0; }
   .what p { font-size: 18px; }
   .what button { min-height: 56px; font-size: 20px; }
-  .ask-lrb ~ .invite { left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); padding: 10px 10px 10px 16px; gap: 6px; }
-  .invite p { flex: 1; margin: 0; line-height: 1.25; }
-  .invite button { padding: 0 12px; }
+  .ask-lrb ~ .invite { flex-wrap: wrap; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); padding: 12px 14px; gap: 10px; }
+  .invite p { flex: 1 0 100%; margin: 0; line-height: 1.35; }     /* the words get their own row */
+  .invite button { flex: 1; padding: 0 12px; }
 }
 @media (max-height: 700px) and (max-width: 980px) {      /* small phones */
   .card { padding: 10px 14px; }
